@@ -238,7 +238,7 @@ export const TRAINING_MODULES: TrainingModule[] = [
         id: "imprevus",
         title: "Imprévus et changements",
         steps: [
-          "Un congé, un rendez-vous, une formation : menu « Congés ». Salarié(e), c'est une demande validée par la coordination (réponse par email) ; vacataire ou prestataire, l'absence est enregistrée directement et la coordination est prévenue.",
+          "Un congé, une maladie, une formation : menu « Congés ». C'est une demande validée par la direction, quel que soit votre contrat (réponse par e-mail). Une autre absence d'un vacataire, prestataire ou bénévole est enregistrée directement.",
           "Vous serez absent(e) ? Prévenez le coordinateur au plus tôt : il enregistre l'absence et déplace ou réaffecte les séances.",
           "Changement de salle ou d'horaire : c'est aussi le coordinateur qui modifie le planning ; votre agenda Google se met à jour dans la nuit.",
           "Un doute sur un apprenant (absences répétées…) : signalez-le — l'ERP le détecte aussi (alerte à 3 absences de suite), mais votre œil humain reste irremplaçable.",

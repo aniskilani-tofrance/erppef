@@ -27,7 +27,7 @@ export function AbsenceRequestDialog({ contract }: { contract: ContractType }) {
   const [note, setNote] = useState("");
   const [pending, startTransition] = useTransition();
   const router = useRouter();
-  const wording = requestWording(contract);
+  const wording = requestWording(contract, kind);
 
   function submit() {
     startTransition(async () => {
@@ -57,8 +57,8 @@ export function AbsenceRequestDialog({ contract }: { contract: ContractType }) {
         </DialogHeader>
         <div className="space-y-4">
           <p className="text-sm text-muted-foreground">
-            {needsApproval(contract)
-              ? "Votre demande sera validée par la coordination. Vous recevez la réponse par email."
+            {needsApproval(contract, kind)
+              ? "Congé, maladie, formation : votre demande est validée par la direction. Vous recevez la réponse par e-mail."
               : "Votre absence est enregistrée tout de suite ; la coordination est prévenue et déplace vos séances si besoin."}
           </p>
           <div className="grid gap-4 sm:grid-cols-2">
@@ -88,7 +88,7 @@ export function AbsenceRequestDialog({ contract }: { contract: ContractType }) {
           </div>
           <div className="flex justify-end gap-2">
             <Button variant="outline" onClick={() => setOpen(false)} disabled={pending}>Annuler</Button>
-            <Button onClick={submit} disabled={pending || !startsOn}>{pending ? "Envoi…" : needsApproval(contract) ? "Envoyer la demande" : "Enregistrer"}</Button>
+            <Button onClick={submit} disabled={pending || !startsOn}>{pending ? "Envoi…" : needsApproval(contract, kind) ? "Envoyer la demande" : "Enregistrer"}</Button>
           </div>
         </div>
       </DialogContent>

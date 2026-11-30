@@ -49,8 +49,8 @@ export default async function CongesPage() {
             <h1 className="text-2xl font-semibold tracking-tight">Mes congés et absences</h1>
             <p className="text-sm text-muted-foreground">
               {needsApproval(contract)
-                ? "Salarié(e) : vos demandes sont validées par la coordination, vous recevez la réponse par email."
-                : "Vos absences sont enregistrées directement ; la coordination est prévenue et déplace vos séances."}
+                ? "Vos demandes sont validées par la direction, vous recevez la réponse par e-mail."
+                : "Congé, maladie et formation : vos demandes sont validées par la direction (réponse par e-mail). Une autre absence est enregistrée directement."}
             </p>
           </div>
           <AbsenceRequestDialog contract={contract} />
@@ -117,7 +117,7 @@ export default async function CongesPage() {
     <div className="mx-auto max-w-5xl space-y-6">
       <div>
         <h1 className="text-2xl font-semibold tracking-tight">Congés et absences</h1>
-        <p className="text-sm text-muted-foreground">Les salariés demandent, vous validez. Les vacataires et prestataires déclarent, vous êtes prévenus. Les absences validées sont respectées par le moteur de planning.</p>
+        <p className="text-sm text-muted-foreground">Congé, maladie et formation : toujours à valider par la direction, quel que soit le contrat. Les autres absences des non-salariés sont enregistrées directement. Les absences validées sont respectées par le moteur de planning.</p>
       </div>
 
       <Card className={pending.length ? "border-amber-300 bg-amber-50/40" : undefined}>
@@ -143,7 +143,7 @@ export default async function CongesPage() {
                     <TableCell className="font-medium"><Link href={`/formateurs/${a.trainer_id}`} className="hover:underline">{name(a)}</Link></TableCell>
                     <TableCell>{a.starts_on === a.ends_on ? fmt(a.starts_on) : `${fmt(a.starts_on)} → ${fmt(a.ends_on)}`} <span className="text-xs text-muted-foreground">({daysBetween(a.starts_on, a.ends_on)} j)</span></TableCell>
                     <TableCell>{KIND_LABELS[a.kind as AbsenceKind]}{a.note && <span className="block text-xs text-muted-foreground">{a.note}</span>}</TableCell>
-                    <TableCell><DecideAbsenceButtons id={a.id} /></TableCell>
+                    <TableCell>{role === "admin" ? <DecideAbsenceButtons id={a.id} /> : <span className="text-xs text-muted-foreground">À valider par la direction</span>}</TableCell>
                   </TableRow>
                 ))}
               </TableBody>

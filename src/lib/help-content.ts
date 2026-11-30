@@ -144,8 +144,8 @@ export const HELP_SECTIONS: HelpSection[] = [
         title: "Poser un congé ou déclarer une absence",
         steps: [
           "Menu « Congés » (ou la carte « Mes congés et absences » du Dashboard) : dates, motif, une précision si besoin.",
-          "Salarié(e) : c'est une demande. La coordination la valide ou la refuse, vous recevez la réponse par email. Tant qu'elle est « À valider », vous pouvez la retirer.",
-          "Vacataire ou prestataire : l'absence est enregistrée tout de suite, sans validation. La coordination est prévenue par email et déplace vos séances si besoin.",
+          "Congé, maladie, formation : c'est toujours une demande, quel que soit votre contrat. La direction la valide ou la refuse, vous recevez la réponse par e-mail. Tant qu'elle est « À valider », vous pouvez la retirer.",
+          "Autre absence : salarié(e), c'est aussi une demande ; vacataire, prestataire, stagiaire ou bénévole, elle est enregistrée tout de suite et la coordination est prévenue par e-mail.",
           "Une absence validée est respectée par le moteur de planning : aucune séance ne vous sera placée dessus. Les séances déjà planifiées sur la période apparaissent dans la page « Remplacements » de la coordination, qui les confie à une collègue.",
           "On vous confie un remplacement ? Vous recevez un email avec le groupe, la date, la salle et le lien vers la séance, où le cahier vous dit ce qui a été fait la dernière fois.",
         ],
@@ -223,9 +223,10 @@ export const HELP_SECTIONS: HelpSection[] = [
       {
         title: "Valider les congés",
         steps: [
-          "Menu « Congés » : les demandes des salariés à valider, les absences à venir de toute l'équipe, l'historique des décisions. Aussi sur la fiche de chaque formateur (carte « Absences et congés ») et dans « À faire aujourd'hui ».",
-          "« Valider » ou « Refuser » (avec un mot pour le formateur) : il est prévenu par email. L'email de demande indique combien de séances sont déjà planifiées sur la période.",
-          "Les vacataires et prestataires déclarent sans validation : vous recevez l'email d'information et déplacez leurs séances depuis le Planning.",
+          "Menu « Congés » : les demandes à valider, les absences à venir de toute l'équipe, l'historique des décisions. Aussi sur la fiche de chaque formateur (carte « Absences et congés ») et dans « À faire aujourd'hui ».",
+          "Congé, maladie et formation sont toujours à valider, quel que soit le contrat : vous recevez un e-mail « À valider : … » avec le nombre de séances déjà planifiées sur la période.",
+          "Seule la direction (compte admin) voit les boutons « Valider » / « Refuser » (avec un mot pour le formateur, prévenu par e-mail). La coordination voit les demandes « À valider par la direction » et prépare les remplacements.",
+          "Autre absence d'un vacataire, prestataire, stagiaire ou bénévole : enregistrée sans validation, vous recevez l'e-mail d'information.",
           "Seules les absences validées sont prises en compte par le moteur et affichées dans le bandeau « Absences » du Planning.",
         ],
       },
