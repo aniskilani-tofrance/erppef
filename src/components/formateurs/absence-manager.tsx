@@ -31,7 +31,8 @@ const KIND_LABELS: Record<Absence["kind"], string> = {
   autre: "Autre",
 };
 
-export function AbsenceManager({ trainerId, absences }: { trainerId: string; absences: Absence[] }) {
+// canDecide : seule la direction (admin) valide ou refuse une demande.
+export function AbsenceManager({ trainerId, absences, canDecide = false }: { trainerId: string; absences: Absence[]; canDecide?: boolean }) {
   const [startsOn, setStartsOn] = useState("");
   const [endsOn, setEndsOn] = useState("");
   const [kind, setKind] = useState<Absence["kind"]>("conge");
@@ -107,7 +108,7 @@ export function AbsenceManager({ trainerId, absences }: { trainerId: string; abs
               )}
               {a.requestedByTrainer && a.status === "approuvee" && <span className="text-xs text-muted-foreground">déclarée par le formateur</span>}
               {a.decisionNote && <span className="text-xs text-muted-foreground">{a.decisionNote}</span>}
-              {a.status === "en_attente" && <span className="ml-auto"><DecideAbsenceButtons id={a.id} /></span>}
+              {a.status === "en_attente" && (canDecide ? <span className="ml-auto"><DecideAbsenceButtons id={a.id} /></span> : <span className="ml-auto text-xs text-muted-foreground">À valider par la direction</span>)}
               <Button variant="ghost" size="icon" className={a.status === "en_attente" ? "" : "ml-auto"} onClick={() => remove(a.id)} disabled={pending}>
                 <Trash2 className="h-4 w-4 text-muted-foreground" />
               </Button>

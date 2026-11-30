@@ -30,6 +30,17 @@ const LEADS: AppRole[] = ["admin", "coordinator", "setter"]; // le mini-CRM des 
 
 export const APP_UPDATES: AppUpdate[] = [
   {
+    id: "2026-11-30-conges-validation-direction",
+    date: "2026-11-30",
+    title: "Congé, maladie, formation : toujours validés par la direction",
+    summary: "Toute demande de congé, d'absence maladie ou de formation est maintenant à valider par la direction, quel que soit le contrat ; la direction reçoit un e-mail « À valider ».",
+    items: [
+      { text: "Menu « Congés » : congé, maladie et formation sont des demandes, pour tous les contrats (salarié, vacataire, prestataire, stagiaire, bénévole). Vous recevez la réponse par e-mail ; tant que c'est « À valider », vous pouvez retirer la demande.", roles: ALL },
+      { text: "Seule la direction valide ou refuse ; la coordination voit « À valider par la direction » et prépare les remplacements. Une autre absence d'un non-salarié reste enregistrée directement.", roles: TEAM },
+    ],
+    training: [{ moduleId: "f3-reflexes", lessonId: "imprevus", label: "Les imprévus : absence, congé, retard" }],
+  },
+  {
     id: "2026-11-18-financements-recherche-automatique",
     module: "financements",
     date: "2026-11-18",

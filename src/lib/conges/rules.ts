@@ -1,6 +1,8 @@
 // Règles du module congés (pur, testable).
-//   salarié      → demande à valider par l'admin ou la coordination (« en_attente »)
-//   vacataire / prestataire / stagiaire / bénévole → absence enregistrée directement (« approuvee »)
+//   congé, maladie, formation → TOUJOURS à valider par la direction (admin), quel que soit le
+//                               contrat (décision d'Anis du 30/11/2026)
+//   autre : salarié → demande à valider (« en_attente ») ; vacataire / prestataire / stagiaire /
+//           bénévole → absence enregistrée directement (« approuvee »)
 
 export type ContractType = "salarie" | "vacataire" | "prestataire" | "stagiaire" | "benevole";
 export type AbsenceStatus = "en_attente" | "approuvee" | "refusee";
@@ -19,18 +21,22 @@ export const STATUS_LABELS: Record<AbsenceStatus, string> = {
   refusee: "Refusée",
 };
 
-export function needsApproval(contract: ContractType): boolean {
+// Types d'absence toujours validés par la direction, quel que soit le contrat.
+export const ALWAYS_VALIDATED: readonly AbsenceKind[] = ["conge", "maladie", "formation"];
+
+export function needsApproval(contract: ContractType, kind?: AbsenceKind): boolean {
+  if (kind && ALWAYS_VALIDATED.includes(kind)) return true;
   return contract === "salarie";
 }
 
-export function initialStatus(contract: ContractType): AbsenceStatus {
-  return needsApproval(contract) ? "en_attente" : "approuvee";
+export function initialStatus(contract: ContractType, kind?: AbsenceKind): AbsenceStatus {
+  return needsApproval(contract, kind) ? "en_attente" : "approuvee";
 }
 
-// Libellé du bouton et du message de confirmation selon le contrat
-export function requestWording(contract: ContractType): { button: string; done: string } {
-  return needsApproval(contract)
-    ? { button: "Demander un congé", done: "Demande envoyée : la coordination vous répond par email." }
+// Libellé du bouton et du message de confirmation selon le contrat et le type d'absence
+export function requestWording(contract: ContractType, kind?: AbsenceKind): { button: string; done: string } {
+  return needsApproval(contract, kind)
+    ? { button: "Demander une absence", done: "Demande envoyée : la direction vous répond par e-mail." }
     : { button: "Déclarer une absence", done: "Absence enregistrée : la coordination est prévenue." };
 }
 

@@ -54,7 +54,7 @@ export async function requestAbsence(raw: z.infer<typeof requestSchema>): Promis
   const admin = createAdminClient();
   const { data: trainer } = await admin.from("trainers").select("first_name, last_name, contract_type, email").eq("id", membership.trainer_id).single();
   if (!trainer) return { ok: false, error: "Fiche formateur introuvable." };
-  const status = initialStatus(trainer.contract_type as ContractType);
+  const status = initialStatus(trainer.contract_type as ContractType, d.kind);
 
   const { error } = await supabase.from("trainer_absences").insert({
     org_id: orgId,
@@ -81,9 +81,9 @@ export async function requestAbsence(raw: z.infer<typeof requestSchema>): Promis
     const name = `${trainer.first_name} ${trainer.last_name}`.trim();
     const period = d.startsOn === d.endsOn ? `le ${fmt(d.startsOn)}` : `du ${fmt(d.startsOn)} au ${fmt(d.endsOn)}`;
     const subject = status === "en_attente"
-      ? `Demande de congé à valider — ${name} (${period})`
+      ? `À valider : ${KIND_LABELS[d.kind].toLowerCase()} — ${name} (${period})`
       : `Absence déclarée — ${name} (${period})`;
-    const html = `<p>${status === "en_attente" ? `<strong>${name}</strong> demande un congé` : `<strong>${name}</strong> a déclaré une absence`} (${KIND_LABELS[d.kind].toLowerCase()}) ${period}.</p>
+    const html = `<p>${status === "en_attente" ? `<strong>${name}</strong> demande une absence à valider par la direction` : `<strong>${name}</strong> a déclaré une absence`} (${KIND_LABELS[d.kind].toLowerCase()}) ${period}.</p>
 ${d.note ? `<p>Motif : ${d.note.replace(/</g, "&lt;")}</p>` : ""}
 <p>${impacted ? `<strong>${impacted} séance${impacted > 1 ? "s" : ""}</strong> déjà planifiée${impacted > 1 ? "s" : ""} sur cette période : à déplacer ou à remplacer.` : "Aucune séance planifiée sur cette période."}</p>
 <p>${status === "en_attente" ? "Valider ou refuser" : "Voir"} : <a href="${BASE_URL}/formateurs/${membership.trainer_id}">${BASE_URL}/formateurs/${membership.trainer_id}</a></p>
@@ -121,12 +121,12 @@ const decideSchema = z.object({
   note: z.string().max(500).nullable(),
 });
 
-// Validation ou refus par l'admin / la coordination ; le formateur est prévenu par email.
+// Validation ou refus par la direction (admin seulement) ; le formateur est prévenu par e-mail.
 export async function decideAbsence(raw: z.infer<typeof decideSchema>): Promise<ActionResult> {
   const parsed = decideSchema.safeParse(raw);
   if (!parsed.success) return { ok: false, error: "Données invalides" };
   const d = parsed.data;
-  const { orgId, userId } = await requireRole(["admin", "coordinator"]);
+  const { orgId, userId } = await requireRole(["admin"]);
   const supabase = await createClient();
 
   const { data: abs } = await supabase
@@ -148,7 +148,7 @@ export async function decideAbsence(raw: z.infer<typeof decideSchema>): Promise<
     const period = abs.starts_on === abs.ends_on ? `le ${fmt(abs.starts_on)}` : `du ${fmt(abs.starts_on)} au ${fmt(abs.ends_on)}`;
     await sendMail({
       to: t.email,
-      subject: d.decision === "approuvee" ? `Congé validé — ${period}` : `Congé refusé — ${period}`,
+      subject: `${KIND_LABELS[abs.kind as keyof typeof KIND_LABELS]} ${d.decision === "approuvee" ? "validé(e)" : "refusé(e)"} — ${period}`,
       html: `<p>Bonjour ${t.first_name},</p>
 <p>Votre demande (${KIND_LABELS[abs.kind as keyof typeof KIND_LABELS].toLowerCase()}) ${period} est <strong>${d.decision === "approuvee" ? "validée" : "refusée"}</strong>.</p>
 ${d.note ? `<p>${d.note.replace(/</g, "&lt;")}</p>` : ""}

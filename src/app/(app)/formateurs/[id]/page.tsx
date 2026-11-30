@@ -14,7 +14,7 @@ import { DeleteTrainerButton } from "@/components/formateurs/delete-trainer-butt
 
 export default async function FormateurPage({ params }: { params: Promise<{ id: string }> }) {
   const { id } = await params;
-  await requireRole(["admin", "coordinator"]);
+  const { role } = await requireRole(["admin", "coordinator"]);
   const supabase = await createClient();
 
   const [{ data: trainer }, { data: availabilities }, { data: absences }, { data: membership }, { data: docs }, { count: sessionCount }, { count: groupCount }] = await Promise.all([
@@ -132,6 +132,7 @@ export default async function FormateurPage({ params }: { params: Promise<{ id: 
         <CardContent>
           <AbsenceManager
             trainerId={trainer.id}
+            canDecide={role === "admin"}
             absences={(absences ?? []).map((a) => ({
               id: a.id,
               startsOn: a.starts_on,

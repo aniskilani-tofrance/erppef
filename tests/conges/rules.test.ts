@@ -8,7 +8,7 @@ describe("règles du module congés", () => {
     expect(needsApproval("prestataire")).toBe(false);
     expect(initialStatus("salarie")).toBe("en_attente");
     expect(initialStatus("vacataire")).toBe("approuvee");
-    expect(requestWording("salarie").button).toBe("Demander un congé");
+    expect(requestWording("salarie").button).toBe("Demander une absence");
     expect(requestWording("prestataire").button).toBe("Déclarer une absence");
   });
 
@@ -32,5 +32,23 @@ describe("règles du module congés — bénévoles", () => {
     expect(needsApproval("benevole")).toBe(false);
     expect(initialStatus("benevole")).toBe("approuvee");
     expect(requestWording("benevole").button).toBe("Déclarer une absence");
+  });
+});
+
+describe("règles du module congés — congé, maladie, formation validés par la direction (30/11/2026)", () => {
+  it("congé, maladie, formation : à valider quel que soit le contrat", () => {
+    for (const contract of ["salarie", "vacataire", "prestataire", "stagiaire", "benevole"] as const) {
+      for (const kind of ["conge", "maladie", "formation"] as const) {
+        expect(needsApproval(contract, kind), `${contract} / ${kind}`).toBe(true);
+        expect(initialStatus(contract, kind)).toBe("en_attente");
+        expect(requestWording(contract, kind).button).toBe("Demander une absence");
+      }
+    }
+  });
+
+  it("« autre » : à valider pour un salarié, déclarée directement pour les autres contrats", () => {
+    expect(initialStatus("salarie", "autre")).toBe("en_attente");
+    expect(initialStatus("prestataire", "autre")).toBe("approuvee");
+    expect(requestWording("benevole", "autre").button).toBe("Déclarer une absence");
   });
 });
