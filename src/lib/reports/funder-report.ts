@@ -175,7 +175,7 @@ export function ageBucket(birthDate: string | null, refDate: string): string {
   return "45 ans et plus";
 }
 
-function distribute<T>(
+export function distribute<T>(
   items: T[],
   key: (item: T) => string | null,
   labels?: Record<string, string>,

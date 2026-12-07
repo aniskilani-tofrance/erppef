@@ -31,11 +31,13 @@ export function ReportFilters({
   funderId,
   from,
   to,
+  showPeriod = true,
 }: {
   funders: Funder[];
   funderId: string | null;
   from: string;
   to: string;
+  showPeriod?: boolean; // le tableau de bord montre le jour : pas de période à choisir
 }) {
   const router = useRouter();
   const searchParams = useSearchParams();
@@ -68,6 +70,7 @@ export function ReportFilters({
           </SelectContent>
         </Select>
       </div>
+      {showPeriod && (<>
       <div className="space-y-1">
         <p className="text-xs text-muted-foreground">Du</p>
         <Input
@@ -98,6 +101,7 @@ export function ReportFilters({
           </Button>
         ))}
       </div>
+      </>)}
     </div>
   );
 }

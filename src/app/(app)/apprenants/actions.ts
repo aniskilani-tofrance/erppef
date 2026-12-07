@@ -3,6 +3,7 @@
 import { revalidatePath } from "next/cache";
 import { z } from "zod";
 import { LEAVE_REASON_CODES, formatLeaveReason } from "@/lib/parcours/sortie";
+import { birthDateLooksWrong } from "@/lib/apprenants/fiche-a-completer";
 import { requireRole } from "@/lib/auth";
 import { createClient } from "@/lib/supabase/server";
 import { translatePgError } from "@/lib/pg-errors";
@@ -86,6 +87,10 @@ export async function upsertLearner(raw: z.infer<typeof learnerSchema>): Promise
   const parsed = learnerSchema.safeParse(raw);
   if (!parsed.success) return { ok: false, error: "Données invalides" };
   const d = parsed.data;
+  // Année mal tapée (« 0008 », « 2026 ») : fausserait l'âge dans les bilans des financeurs.
+  if (birthDateLooksWrong(d.birthDate, new Date().toLocaleDateString("fr-CA", { timeZone: "Europe/Paris" }))) {
+    return { ok: false, error: "Date de naissance invraisemblable : vérifiez l'année (ex. 1985)." };
+  }
 
   const { orgId } = await requireRole(["admin", "coordinator"]);
   const supabase = await createClient();

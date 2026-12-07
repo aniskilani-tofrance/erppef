@@ -30,6 +30,22 @@ const LEADS: AppRole[] = ["admin", "coordinator", "setter"]; // le mini-CRM des 
 
 export const APP_UPDATES: AppUpdate[] = [
   {
+    id: "2026-12-07-tableau-de-bord-financeur",
+    date: "2026-12-07",
+    title: "Tableau de bord par financeur, liste filtrée par cours et export tableur",
+    summary: "Pour la Ville de Saint-Ouen (cours municipaux) ou tout autre financeur : la situation du jour en un écran, la liste de ses inscrits en un filtre, et un fichier Excel en un clic.",
+    items: [
+      { text: "Rapports → choisissez le financeur → onglet « Tableau de bord » : inscrits en cours, places libres, entrées et sorties du mois et depuis la rentrée, effectifs mois par mois, motifs de sortie, niveaux, quartiers, QPV. Le bilan habituel est dans l'onglet « Bilan de la période ».", roles: TEAM },
+      { text: "Carte « Fiches à compléter » : les inscrits à qui il manque une information du bilan (quartier, QPV, date de naissance, situation…) ou dont la date de naissance semble fausse. Un clic sur le nom, puis le crayon.", roles: TEAM },
+      { text: "Page Apprenants : nouveau filtre « Tous les cours » (un financeur ou un groupe, puis en cours ou sortis) et bouton « Exporter (tableur) » qui télécharge la liste affichée.", roles: TEAM },
+      { text: "Fiche apprenant : le champ Quartier apparaît aussi quand la commune est écrite « St Ouen ». Une date de naissance invraisemblable (année mal tapée) est refusée.", roles: TEAM },
+    ],
+    training: [
+      { moduleId: "c6-pilotage", lessonId: "bilans-financeurs", label: "Tableau de bord et bilan d'un financeur" },
+      { moduleId: "c3-equipe", lessonId: "apprenants", label: "Apprenants : fiche, photo, import" },
+    ],
+  },
+  {
     id: "2026-11-30-conges-validation-direction",
     date: "2026-11-30",
     title: "Congé, maladie, formation : toujours validés par la direction",
