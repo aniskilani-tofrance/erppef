@@ -18,6 +18,7 @@ import { PhotoUpload, initials } from "@/components/ui/photo-upload";
 import { LearnerDocuments } from "@/components/apprenants/learner-documents";
 import { LearnerSignaturesCard } from "@/components/documents-apprenant/learner-signatures-card";
 import { ADMISSION_STATUSES } from "@/lib/admission/status";
+import { isSaintOuen } from "@/lib/geo/saint-ouen";
 import {
   ACTIVITIES as REF_ACTIVITIES,
   CONTACT_SOURCES as REF_SOURCES,
@@ -114,12 +115,6 @@ const DISTRICT_OPTIONS = [
 ];
 
 // Le champ Quartier ne concerne que les résidents de Saint-Ouen (93400)
-function isSaintOuen(city: string, postalCode: string): boolean {
-  if (postalCode.trim() === "93400") return true;
-  const c = city.normalize("NFD").replace(/[̀-ͯ]/g, "").toLowerCase();
-  return /saint[\s-]?ouen/.test(c) && !c.includes("aumone");
-}
-
 const GOAL_OPTIONS = [{ value: "nc", label: "Non renseigné" }, ...REF_GOALS.map((g) => ({ value: g.code, label: g.label }))];
 
 const YES_NO = [

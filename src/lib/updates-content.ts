@@ -30,6 +30,34 @@ const LEADS: AppRole[] = ["admin", "coordinator", "setter"]; // le mini-CRM des 
 
 export const APP_UPDATES: AppUpdate[] = [
   {
+    id: "2026-12-07-liste-attente-notes-appel",
+    date: "2026-12-07",
+    title: "Liste d'attente : notes, appel en un clic et fiche complète",
+    summary: "Sur la liste d'attente, vous voyez sous chaque nom ses notes (disponibilités), son besoin et le dernier échange, vous l'appelez en touchant son numéro, et le crayon ouvre sa fiche.",
+    items: [
+      { text: "Apprenants → Admission → carte « Liste d'attente » : sous chaque nom, les notes de la fiche (c'est là qu'on écrit les disponibilités), le besoin et le dernier échange noté. Un texte long se déplie avec « lire tout ».", roles: TEAM },
+      { text: "Touchez le numéro pour appeler (le téléphone compose tout seul) ; l'e-mail ouvre un message. WhatsApp et le carnet de contacts restent à côté.", roles: TEAM },
+      { text: "Le crayon ouvre la fiche complète de la personne depuis toutes les listes de l'admission : complétez ses notes juste après l'appel.", roles: TEAM },
+    ],
+    training: [{ moduleId: "c3-equipe", lessonId: "admission", label: "L'admission : WhatsApp, réunion d'information, entretien oral" }],
+  },
+  {
+    id: "2026-12-07-tableau-de-bord-financeur",
+    date: "2026-12-07",
+    title: "Tableau de bord par financeur, liste filtrée par cours et export tableur",
+    summary: "Pour la Ville de Saint-Ouen (cours municipaux) ou tout autre financeur : la situation du jour en un écran, la liste de ses inscrits en un filtre, et un fichier Excel en un clic.",
+    items: [
+      { text: "Rapports → choisissez le financeur → onglet « Tableau de bord » : inscrits en cours, places libres, entrées et sorties du mois et depuis la rentrée, effectifs mois par mois, motifs de sortie, niveaux, quartiers, QPV. Le bilan habituel est dans l'onglet « Bilan de la période ».", roles: TEAM },
+      { text: "Carte « Fiches à compléter » : les inscrits à qui il manque une information du bilan (quartier, QPV, date de naissance, situation…) ou dont la date de naissance semble fausse. Un clic sur le nom, puis le crayon.", roles: TEAM },
+      { text: "Page Apprenants : nouveau filtre « Tous les cours » (un financeur ou un groupe, puis en cours ou sortis) et bouton « Exporter (tableur) » qui télécharge la liste affichée.", roles: TEAM },
+      { text: "Fiche apprenant : le champ Quartier apparaît aussi quand la commune est écrite « St Ouen ». Une date de naissance invraisemblable (année mal tapée) est refusée.", roles: TEAM },
+    ],
+    training: [
+      { moduleId: "c6-pilotage", lessonId: "bilans-financeurs", label: "Tableau de bord et bilan d'un financeur" },
+      { moduleId: "c3-equipe", lessonId: "apprenants", label: "Apprenants : fiche, photo, import" },
+    ],
+  },
+  {
     id: "2026-11-30-conges-validation-direction",
     date: "2026-11-30",
     title: "Congé, maladie, formation : toujours validés par la direction",
@@ -125,7 +153,7 @@ export const APP_UPDATES: AppUpdate[] = [
       { text: "Apprenants → Admission → carte « Liste d'attente » → « Relier un Google Sheet » : partage « Limité », le compte de l'ERP en Éditeur, puis le lien. L'onglet « Liste d'attente (ERP) » est créé et réécrit chaque lundi matin.", roles: TEAM },
       { text: "N'écrivez rien dans l'onglet de l'ERP : vos notes vont dans un autre onglet du même Sheet. Les motifs se corrigent dans l'ERP (« Noter un contact »).", roles: TEAM },
     ],
-    training: [{ moduleId: "c3-equipe", lessonId: "admission", label: "Le parcours d'admission" }],
+    training: [{ moduleId: "c3-equipe", lessonId: "admission", label: "L'admission : WhatsApp, réunion d'information, entretien oral" }],
   },
   {
     id: "2026-11-08-prospection-api-lemlist",
@@ -149,7 +177,7 @@ export const APP_UPDATES: AppUpdate[] = [
       { text: "Apprenants → Admission → carte « Liste d'attente — à reproposer » → « Exporter (tableur) ». Colonnes : rang, N°, prénom, nom, téléphone, e-mail, niveau évalué, date d'arrivée, motif de l'attente, dernier contact, provenance.", roles: TEAM },
       { text: "Google Sheets : Fichier → Importer → Importer le fichier. Excel : double-clic. C'est une photo du moment : réexportez pour une liste à jour. Données personnelles : à garder dans l'équipe.", roles: TEAM },
     ],
-    training: [{ moduleId: "c3-equipe", lessonId: "admission", label: "Le parcours d'admission" }],
+    training: [{ moduleId: "c3-equipe", lessonId: "admission", label: "L'admission : WhatsApp, réunion d'information, entretien oral" }],
   },
   {
     id: "2026-11-02-documents-signes-en-classe",

@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { CalendarDays } from "lucide-react";
+import { CalendarDays, Download } from "lucide-react";
 import { requireRole } from "@/lib/auth";
 import { createClient } from "@/lib/supabase/server";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
@@ -8,6 +8,7 @@ import {
   Table, TableBody, TableCell, TableHead, TableHeader, TableRow,
 } from "@/components/ui/table";
 import { LearnerFormDialog } from "@/components/apprenants/learner-form-dialog";
+import { learnerFormInitial } from "@/lib/apprenants/form-initial";
 import { learnerRef } from "@/lib/refs";
 import { LearnerImportDialog } from "@/components/apprenants/learner-import-dialog";
 import { DriveSyncButton } from "@/components/apprenants/drive-sync-button";
@@ -24,7 +25,10 @@ import { LearnerDots } from "@/components/admission/learner-dots";
 import { groupsByLearner } from "@/lib/admission/group-colors";
 import { loadActiveGroupRefs } from "@/lib/admission/load-groups";
 import { SourceFilter } from "@/components/admission/source-filter";
-import { matchesSourceFilter, resolveProvenance } from "@/lib/admission/sources";
+import { resolveProvenance } from "@/lib/admission/sources";
+import { CourseFilter } from "@/components/apprenants/course-filter";
+import { courseOptions, filterLearners } from "@/lib/apprenants/liste";
+import { Button } from "@/components/ui/button";
 import { BulkInviteButton } from "@/components/admission/bulk-invite-button";
 import { ContactDialog, type ContactEntry } from "@/components/admission/contact-dialog";
 import { AppointmentDialog, type AppointmentView } from "@/components/admission/appointment-dialog";
@@ -51,17 +55,17 @@ import { excusedShortLabel } from "@/lib/attendance-status";
 export default async function ApprenantsPage({
   searchParams,
 }: {
-  searchParams: Promise<{ q?: string; statut?: string; source?: string }>;
+  searchParams: Promise<{ q?: string; statut?: string; source?: string; cours?: string; parcours?: string }>;
 }) {
   const { userId } = await requireRole(["admin", "coordinator"]);
-  const { q, statut, source } = await searchParams;
+  const { q, statut, source, cours, parcours: parcoursParam } = await searchParams;
   const supabase = await createClient();
   const assistant = aiConfigured();
 
-  const [{ data: learners }, { data: enrollments }, { data: groups }, { data: attendanceRows }, { data: placementRows }, { data: profile }, { data: contacts }, { data: upcomingMeetings }, { data: invitationRows }, templates, h] = await Promise.all([
+  const [{ data: learners }, { data: enrollments }, { data: groups }, { data: attendanceRows }, { data: placementRows }, { data: profile }, { data: contacts }, { data: upcomingMeetings }, { data: invitationRows }, templates, h, { data: funders }] = await Promise.all([
     supabase.from("learners").select("*").order("last_name").order("first_name"),
-    supabase.from("enrollments").select("id, learner_id, group_id, status, groups(name, starts_on, rooms:room_id(name, address, access_notes), trainers:trainer_id(color))"),
-    supabase.from("groups").select("id, name").in("status", ["en_attente", "ouvert"]).order("starts_on", { ascending: false }),
+    supabase.from("enrollments").select("id, learner_id, group_id, status, groups(name, starts_on, funder_id, rooms:room_id(name, address, access_notes), trainers:trainer_id(color))"),
+    supabase.from("groups").select("id, name, funder_id, status").in("status", ["en_attente", "ouvert"]).order("starts_on", { ascending: false }),
     supabase
       .from("attendances")
       .select("learner_id, status, sessions!inner(starts_at, attendance_closed_at)")
@@ -93,6 +97,8 @@ export default async function ApprenantsPage({
       .gte("info_meetings.starts_at", new Date(new Date().getTime() - 6 * 3600_000).toISOString()),
     loadTemplates(supabase),
     headers(),
+    // Financeurs : filtre « Cours » (ex. Ville de Saint-Ouen = tous les cours municipaux)
+    supabase.from("funders").select("id, name").order("name"),
   ]);
   // Pastille « groupe » : couleur de la formatrice du groupe d'inscription (comme le planning)
   const groupDotsByLearner = groupsByLearner(
@@ -198,15 +204,28 @@ export default async function ApprenantsPage({
 
   const groupOptions = (groups ?? []).map((g) => ({ id: g.id, name: g.name }));
 
-  // Filtre ?q= (recherche globale ⌘K) : nom ou téléphone, sans accents
-  const norm = (s: string) => s.normalize("NFD").replace(/[̀-ͯ]/g, "").toLowerCase();
-  const visible = (learners ?? []).filter((l) => {
-    if (statut && (l.admission_status ?? "nouveau") !== statut) return false;
-    if (!matchesSourceFilter(provenanceByLearner.get(l.id) ?? resolveProvenance(l), source)) return false;
-    if (!q) return true;
-    const hay = norm(`${l.first_name} ${l.last_name} ${l.phone ?? ""} ${learnerRef(l.learner_no)} a${l.learner_no ?? ""}`);
-    return q.trim().split(/\s+/).every((word) => hay.includes(norm(word)));
-  });
+  // Filtres : ?q= (recherche globale ⌘K : nom, téléphone, n°), statut d'admission, provenance,
+  // cours suivi (financeur ou groupe) + parcours. Mêmes règles que l'export tableur.
+  const listEnrollments = (enrollments ?? []).map((e) => ({
+    learnerId: e.learner_id,
+    groupId: e.group_id,
+    funderId: (e.groups as unknown as { funder_id: string | null } | null)?.funder_id ?? null,
+    status: e.status,
+  }));
+  const { visible, course, parcours } = filterLearners(learners ?? [], listEnrollments, { q, statut, source, cours, parcours: parcoursParam });
+  const courseChoices = courseOptions(
+    funders ?? [],
+    (groups ?? []).map((g) => ({ id: g.id, name: g.name, funderId: g.funder_id, status: g.status })),
+    listEnrollments,
+  );
+  const courseValue = course ? `${course.kind === "funder" ? "f" : "g"}:${course.id}` : "";
+  const courseLabel = course
+    ? [...courseChoices.funders, ...courseChoices.groups].find((o) => o.value === courseValue)?.label ?? null
+    : null;
+  const exportParams = new URLSearchParams(
+    Object.entries({ q, statut, source, cours: courseValue || undefined, parcours: course ? parcours : undefined })
+      .filter((kv): kv is [string, string] => Boolean(kv[1])),
+  ).toString();
   const enrollmentCountByLearner = new Map<string, number>();
   for (const e of enrollments ?? []) {
     enrollmentCountByLearner.set(e.learner_id, (enrollmentCountByLearner.get(e.learner_id) ?? 0) + 1);
@@ -222,6 +241,7 @@ export default async function ApprenantsPage({
       <div className="flex items-center justify-between">
         <h1 className="text-2xl font-semibold tracking-tight">Apprenants</h1>
         <div className="flex flex-wrap gap-2">
+          <CourseFilter value={courseValue} parcours={parcours} funders={courseChoices.funders} groups={courseChoices.groups} />
           <AdmissionFilter value={statut ?? ""} counts={admissionCounts} />
           <SourceFilter value={source ?? ""} familyCounts={familyCounts} channelCounts={channelCounts} />
           <BulkInviteButton meetings={meetingOptions} />
@@ -233,6 +253,34 @@ export default async function ApprenantsPage({
       </div>
 
       <LearnersTabs active="liste" toContact={toContactCount} />
+
+      <div className="flex flex-wrap items-center justify-between gap-2 text-sm">
+        <p className="text-muted-foreground">
+          {course && courseLabel ? (
+            <>
+              <span className="font-medium text-foreground">{courseLabel}</span> :{" "}
+              {visible.length} apprenant{visible.length > 1 ? "s" : ""}{" "}
+              {parcours === "en_cours" ? "en cours" : parcours === "sortis" ? "sortis" : "en cours ou sortis"}
+              {course.kind === "funder" && (
+                <>
+                  {" · "}
+                  <Link href={`/rapports?funder=${course.id}`} className="underline underline-offset-2 hover:text-foreground">
+                    tableau de bord
+                  </Link>
+                </>
+              )}
+            </>
+          ) : (
+            <>{visible.length} apprenant{visible.length > 1 ? "s" : ""} affiché{visible.length > 1 ? "s" : ""}</>
+          )}
+        </p>
+        <Button asChild variant="outline" size="sm" title="La liste affichée, avec les mêmes filtres, à ouvrir dans Excel ou Google Sheets">
+          <a href={`/apprenants/export${exportParams ? `?${exportParams}` : ""}`}>
+            <Download className="mr-2 h-4 w-4" />
+            Exporter (tableur)
+          </a>
+        </Button>
+      </div>
 
       <DotsLegend groups={groupRefs} />
 
@@ -393,41 +441,7 @@ export default async function ApprenantsPage({
                         const p = positionnementByLearner.get(l.id);
                         return p?.synthese ? <PositionnementDetail synthese={p.synthese} level={p.level} completedAt={p.completedAt} /> : null;
                       })()}
-                      initial={{
-                        id: l.id,
-                        photoUrl: l.photo_url ?? null,
-                        firstName: l.first_name,
-                        lastName: l.last_name,
-                        phone: l.phone ?? "",
-                        email: l.email ?? "",
-                        firstLanguage: l.first_language ?? "",
-                        levelAssessed: l.level_assessed ?? "",
-                        franceTravailId: l.france_travail_id ?? "",
-                        notes: l.notes ?? "",
-                        birthDate: l.birth_date ?? "",
-                        gender: l.gender ?? "nc",
-                        nationality: l.nationality ?? "",
-                        address: l.address ?? "",
-                        city: l.city ?? "",
-                        postalCode: l.postal_code ?? "",
-                        district: l.district ?? "nc",
-                        qpv: l.qpv == null ? "nc" : l.qpv ? "oui" : "non",
-                        activityStatus: l.activity_status ?? "nc",
-                        rqth: l.rqth == null ? "nc" : l.rqth ? "oui" : "non",
-                        educationLevel: l.education_level ?? "nc",
-                        prescriber: l.prescriber ?? "",
-                        entryGoal: l.entry_goal ?? "nc",
-                        entryNeed: l.entry_need ?? "",
-                        entryInterviewOn: l.entry_interview_on ?? "",
-                        contactSource: l.contact_source ?? "nc",
-                        contactSourceDetail: l.contact_source_detail ?? "",
-                        admissionStatus: l.admission_status ?? "nouveau",
-                        whatsappGroupConsent: l.whatsapp_group_consent == null ? "nc" : l.whatsapp_group_consent ? "oui" : "non",
-                        oralTestOn: l.oral_test_on ?? "",
-                        oralTestLevel: l.oral_test_level ?? "nd",
-                        oralTestEvaluator: l.oral_test_evaluator ?? "",
-                        oralTestComment: l.oral_test_comment ?? "",
-                      }}
+                      initial={learnerFormInitial(l)}
                     />
                     <AppointmentDialog
                       learnerId={l.id}

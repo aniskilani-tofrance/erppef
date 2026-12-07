@@ -468,6 +468,7 @@ export const TRAINING_MODULES: TrainingModule[] = [
           "Réponse OUI → « Confirmée ». La veille → « Rappel » WhatsApp (l'email de rappel part seul). Le jour J → « Présent(e) » puis « Entretien oral » : niveau à l'oral en 20 secondes, recopié dans la fiche. La date remplit aussi celle de l'entretien d'entrée, puisque tout a lieu le même jour.",
           "Place refusée (horaire, garde d'enfant…) ou aucun groupe compatible : carnet « Noter un contact » → « Place refusée — liste d'attente », puis choisissez le motif (obligatoire). La fiche passe en « Liste d'attente — à reproposer » (carte dédiée dans l'onglet Admission, motif sous le nom, message WhatsApp « Liste d'attente ») : c'est la première liste à regarder quand une place se libère.",
           "Ne confondez pas avec « Sans suite » : la liste d'attente, c'est quelqu'un qui VEUT venir ; « Sans suite », c'est un dossier CLOS (plus intéressé, déménagé, injoignable après plusieurs relances, autre formation, hors public). Résultat « Ne donne pas suite — dossier clos » + motif obligatoire. La fiche rejoint la carte grise « Sans suite — dossiers clos » en bas de l'onglet Admission, disparaît des convocations et n'est plus relancée. Si la personne revient, notez le contact : elle reprend le parcours.",
+          "Sur la carte « Liste d'attente », chaque personne montre ses notes (disponibilités), son besoin et le dernier échange. Touchez son numéro pour l'appeler ; le crayon ouvre sa fiche complète. Notez ses disponibilités dans « Notes » : elles s'afficheront ici au prochain appel.",
           "Besoin de la liste d'attente dans Google Sheets ou Excel ? « Exporter (tableur) » sur la carte « Liste d'attente » : même ordre que l'écran (premier arrivé, premier reproposé), avec le motif et le dernier contact.",
           "Pour une liste toujours à jour dans Google Sheets : « Relier un Google Sheet » sur la même carte. L'onglet « Liste d'attente (ERP) » est réécrit chaque lundi matin ; vos notes vont dans un autre onglet.",
           "Inscription dans un groupe = statut « Inscrit » automatique. Dossier d'entrée PDF : besoin, test de positionnement en ligne, entretien oral, réunion suivie — la preuve complète.",
@@ -491,6 +492,7 @@ export const TRAINING_MODULES: TrainingModule[] = [
           "En masse : « Importer une liste » — collez les colonnes depuis Excel (6 colonnes de base + typologie complète jusqu'à 17 colonnes), aperçu, et inscription groupée. Une cohorte de 12 en 30 secondes.",
           "Sans niveau renseigné, un test de positionnement est généré automatiquement : copiez son lien depuis la liste et envoyez-le à l'apprenant — son niveau remplira sa fiche tout seul (« Test fait »).",
           "La colonne Assiduité de la liste se remplit toute seule au fil des émargements.",
+          "Filtre « Tous les cours » : un financeur (ex. Ville de Saint-Ouen = tous les cours municipaux) ou un groupe, puis « En cours » ou « Sortis ». « Exporter (tableur) » télécharge la liste affichée, avec les mêmes filtres, pour Excel ou Google Sheets.",
         ],
         practice: {
           instruction: "Ouvrez « Importer une liste » et regardez le format attendu (sans importer) : vous serez prêt(e) le jour de la rentrée.",
@@ -816,15 +818,17 @@ export const TRAINING_MODULES: TrainingModule[] = [
       },
       {
         id: "bilans-financeurs",
-        title: "Le bilan financeur en 3 clics",
+        title: "Tableau de bord et bilan d'un financeur",
         steps: [
-          "Menu « Rapports » : choisissez le financeur et la période (presets : année civile, trimestre, année de formation).",
+          "Menu « Rapports » → choisissez le financeur : l'onglet « Tableau de bord » montre la situation du jour (inscrits en cours, places libres, entrées et sorties du mois, effectifs mois par mois depuis la rentrée, motifs de sortie, quartiers, QPV).",
+          "Sa carte « Fiches à compléter » liste les inscrits à qui il manque une information du bilan (quartier, QPV, date de naissance…) : complétez-les avant le bilan, c'est lui qui en profite.",
+          "Onglet « Bilan de la période » : choisissez la période (presets : année civile, trimestre, année de formation).",
           "Tout se calcule seul : heures réalisées (émargements clôturés), bénéficiaires uniques, assiduité, abandons/terminés, et la typologie complète (sexe, âge, situation, QPV, quartiers de Saint-Ouen, scolarisation…).",
           "« Bilan PDF » à joindre au compte-rendu, « Détail CSV » pour le nominatif (avec les références A-XXXX), « Déposer sur le Drive » pour l'archivage automatique.",
           "Moins de « Non renseigné » = un bilan plus convaincant : la typologie se complète en 30 secondes à l'inscription de chaque apprenant.",
         ],
         practice: {
-          instruction: "Ouvrez Rapports, générez le bilan d'un financeur sur l'année en cours et téléchargez le PDF.",
+          instruction: "Ouvrez Rapports, choisissez la Ville de Saint-Ouen : regardez le tableau de bord et ses fiches à compléter, puis l'onglet « Bilan de la période » et téléchargez le PDF.",
           href: "/rapports",
           hrefLabel: "Ouvrir les Rapports",
         },
@@ -880,7 +884,7 @@ export const TRAINING_MODULES: TrainingModule[] = [
         question: "La Ville veut le bilan de ses financements avec la répartition par quartier. Vous faites…",
         choices: [
           "Un tableau Excel à la main pendant deux jours",
-          "Rapports → financeur Ville → période → « Bilan PDF »",
+          "Rapports → financeur Ville → onglet « Bilan de la période » → période → « Bilan PDF »",
           "Une capture d'écran du Dashboard",
         ],
         answerIndex: 1,

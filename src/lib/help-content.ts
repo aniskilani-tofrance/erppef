@@ -335,6 +335,7 @@ export const HELP_SECTIONS: HelpSection[] = [
           "Typologie sans effort : saisissez l'adresse (rue + commune + CP) puis « Détecter depuis l'adresse » — la case QPV se coche seule (périmètres officiels ANCT 2024). Modifiable à la main.",
           "« Inscrire des apprenants… » (fiche du groupe) : recherche + filtres sur tous les critères (niveau, langue, quartier, commune, QPV, sexe, âge, situation, scolarisation, prescripteur), cases à cocher, inscription en lot. Le niveau d'entrée du dispositif est pré-filtré.",
           "Quartier (Saint-Ouen) : sélectionnez le quartier de résidence (Centre-Ville-Cordon, Les Docks, Vieux-Saint-Ouen, Debain-Michelet-Bauer, Garibaldi - Les Puces, Arago-Pasteur-Zola-Hugo) — il alimente le bilan territorialisé de la Ville.",
+          "Le champ Quartier apparaît dès que la commune est Saint-Ouen, quelle que soit l'écriture (« Saint-Ouen », « St Ouen », « Saint-Ouen-sur-Seine »…) ou avec le code postal 93400. Une date de naissance invraisemblable (année mal tapée, moins de 15 ans ou plus de 100 ans) est refusée à l'enregistrement.",
           "Adresses importées : si la colonne Adresse (+ Commune ou CP) est remplie, la case QPV se détecte automatiquement à l'import et à la synchronisation Drive — plus rien à cliquer fiche par fiche.",
           "Fichier partagé Google Drive : déposez le tableur des apprenants dans le dossier « Apprenant ERPPEF » — les NOUVELLES lignes sont importées automatiquement chaque nuit (bouton « Synchroniser le Drive » pour ne pas attendre). Aucun doublon : les lignes déjà importées sont reconnues.",
           "Import en lot : « Choisir un fichier Excel » accepte directement le modèle .xlsx fourni (menus déroulants intégrés, notice incluse) — ou collez vos lignes. Les colonnes de typologie (Naissance, Sexe, Adresse, Commune, CP, Situation, QPV, RQTH, Scolarisation, Prescripteur, Quartier) alimentent les bilans financeurs dès la rentrée.",
@@ -450,6 +451,7 @@ export const HELP_SECTIONS: HelpSection[] = [
           "Un appel, une réponse, un refus : icône carnet « Noter un contact » — canal, résultat, note, et le statut proposé (modifiable). Le journal garde qui a parlé à qui, et quand.",
           "Les statuts : Nouveau → Contacté (ou Injoignable) → Convoqué → Évalué (entretien oral fait) → Inscrit (dans un groupe, automatique). « Liste d'attente » = la personne veut venir, mais la place proposée a été refusée (horaire, garde d'enfant…) ou aucun groupe ne convient : on reproposera. « Sans suite » = dossier clos (plus intéressée, déménagée, injoignable après plusieurs relances, autre formation, hors public) : on ne relance plus. Les deux demandent un motif.",
           "Quelqu'un refuse la place proposée : carnet « Noter un contact » → résultat « Place refusée — liste d'attente », puis le motif (horaires, garde d'enfant, groupe complet, pas de groupe à son niveau, indisponible pour l'instant, autre). La fiche passe en « Liste d'attente » et rejoint la carte « Liste d'attente — à reproposer » de l'onglet Admission, motif sous le nom (filtre « Liste d'attente » dans la liste Apprenants). Quand une place compatible se libère, inscrivez-la depuis la fiche du groupe : elle passe « Inscrit » toute seule.",
+          "Liste d'attente, tout sous les yeux : sous chaque nom, les notes de sa fiche (c'est là qu'on écrit ses disponibilités, ex. « dispo mardi après-midi »), son besoin et le dernier échange noté au carnet ; un texte long se déplie avec « lire tout ». Touchez le numéro pour appeler (sur téléphone, l'appel part directement), l'e-mail pour écrire. Le crayon ouvre sa fiche complète : vous pouvez y compléter les notes après l'appel.",
           "Liste d'attente dans un tableur : carte « Liste d'attente — à reproposer » → « Exporter (tableur) ». Le fichier se télécharge (rang, N°, prénom, nom, téléphone, e-mail, niveau, date d'arrivée, motif, dernier contact, provenance), dans l'ordre d'arrivée. Google Sheets : Fichier → Importer → Importer le fichier ; Excel : double-clic. C'est une photo du moment : réexportez pour avoir la liste à jour. Données personnelles : ne partagez le fichier qu'avec l'équipe et supprimez-le après usage.",
           "Liste d'attente dans un Google Sheet, mise à jour toute seule : même carte → « Relier un Google Sheet ». Dans Google Sheets : Partager → Accès général « Limité » (jamais « Tous les utilisateurs disposant du lien ») et ajoutez en Éditeur le compte de l'ERP indiqué dans la fenêtre ; collez le lien. L'ERP réécrit chaque lundi matin l'onglet « Liste d'attente (ERP) » (créé s'il n'existe pas) ; « Mettre à jour le Google Sheet » le fait tout de suite. N'écrivez rien dans cet onglet : vos notes vont dans un autre onglet, les motifs se corrigent dans l'ERP.",
           "Quelqu'un ne viendra pas : carnet « Noter un contact » → résultat « Ne donne pas suite — dossier clos », puis le motif (ne souhaite plus suivre la formation, injoignable après plusieurs relances, a déménagé, a trouvé un emploi ou une autre formation, ne correspond pas au public, autre). La fiche passe « Sans suite » : carte grise « Sans suite — dossiers clos » en bas de l'onglet Admission (repliée), plus de relance, masquée des convocations. Si la personne revient d'elle-même, notez le contact : elle reprend le parcours.",
@@ -731,9 +733,31 @@ export const HELP_SECTIONS: HelpSection[] = [
         ],
       },
       {
+        title: "Tableau de bord d'un financeur (ex. cours municipaux)",
+        steps: [
+          "Menu « Rapports » → choisissez le financeur (ex. Ville de Saint-Ouen = tous les cours municipaux) : l'onglet « Tableau de bord » s'ouvre, avec la situation du jour. L'onglet « Bilan de la période » garde le bilan habituel.",
+          "En haut : inscrits en cours et places libres, entrées et sorties du mois (et depuis la rentrée du 1er septembre), nombre de fiches à compléter.",
+          "« Par groupe » : inscrits en cours, places, entrées du mois, abandons depuis la rentrée. Cliquez un chiffre pour voir la liste des personnes.",
+          "« Inscrits en fin de mois » : l'effectif de chaque mois depuis la rentrée, avec les entrées et les sorties. Une personne qui change de groupe chez le même financeur ne compte ni en entrée ni en sortie.",
+          "Motifs de sortie, niveaux, quartiers et QPV des inscrits actuels : de quoi répondre tout de suite à une question de la Ville.",
+          "« Fiches à compléter » : chaque inscrit en cours à qui il manque une information du bilan (quartier, QPV, date de naissance, genre, situation, niveau, téléphone), ou dont la date de naissance ou l'e-mail semble faux. Cliquez le nom, puis le crayon pour compléter.",
+          "« Liste des inscrits » ouvre la page Apprenants filtrée sur ce financeur ; « Exporter (tableur) » donne tout le monde (en cours et sortis) dans un fichier Excel.",
+        ],
+      },
+      {
+        title: "Lister et exporter les inscrits d'un financeur ou d'un groupe",
+        steps: [
+          "Page Apprenants → filtre « Tous les cours » : choisissez un financeur (tous ses groupes, ex. Ville de Saint-Ouen) ou un groupe. Le nombre entre parenthèses = inscrits en cours.",
+          "Un second filtre apparaît : « En cours », « Sortis (abandon ou terminé) » ou les deux. Une personne passée d'un groupe à un autre du même financeur n'est pas comptée comme sortie.",
+          "Les filtres se combinent avec la recherche, le statut d'admission et la provenance. L'adresse de la page garde les filtres : mettez-la en favori.",
+          "« Exporter (tableur) » télécharge la liste affichée, avec les mêmes filtres : groupe, statut, dates d'entrée et de sortie, motif, coordonnées, commune, quartier, QPV, situation, niveau, inscription France Travail. S'ouvre directement dans Excel ou Google Sheets.",
+          "Fichier nominatif : ne l'envoyez qu'aux personnes qui en ont besoin, et supprimez-le quand il ne sert plus.",
+        ],
+      },
+      {
         title: "Générer le bilan d'un financeur (Rapports)",
         steps: [
-          "Menu « Rapports » : choisissez le financeur et la période (presets : année civile, trimestre, année de formation).",
+          "Menu « Rapports » : choisissez le financeur, ouvrez l'onglet « Bilan de la période », puis la période (presets : année civile, trimestre, année de formation).",
           "Le bilan se calcule tout seul : heures réalisées, bénéficiaires uniques, assiduité moyenne (émargements clôturés), abandons/terminés, et typologie des publics (sexe, âge, situation, QPV, RQTH, scolarisation, communes).",
           "Absences : une absence excusée (la personne a prévenu) compte comme une absence, ses heures ne sont pas réalisées. Elle est montrée à part : « 12 absences, dont 3 absences justifiées » (page Rapports, PDF, colonnes « dont absences justifiées » du CSV).",
           "« Bilan PDF » = le document à joindre au compte-rendu ; « Détail CSV » = le nominatif par groupe et par bénéficiaire ; « Déposer sur le Drive » = classement automatique dans « Bilans financeurs ».",

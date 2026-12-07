@@ -11,16 +11,23 @@ import {
 } from "@/components/ui/table";
 import { Button } from "@/components/ui/button";
 import { ReportFilters } from "@/components/rapports/report-filters";
+import { DistTable, Kpi } from "@/components/rapports/report-cards";
+import { FunderDashboardView } from "@/components/rapports/funder-dashboard-view";
+import { computeFunderDashboard, loadFunderDashboardData, type FunderDashboard } from "@/lib/reports/funder-dashboard";
+import Link from "next/link";
+import { cn } from "@/lib/utils";
 import { DepositReportButton } from "@/components/rapports/deposit-report-button";
 import { CalendarDays, Download, FileText } from "lucide-react";
 import { absencesSummary, excusedAbsencesLabel } from "@/lib/attendance-status";
 
-// Bilan d'activité par financeur : LA restitution attendue par la Ville, France
-// Travail, le FSE… — heures, bénéficiaires, assiduité (émargements clôturés), typologie.
+// Par financeur, deux vues : le tableau de bord (situation du jour : inscrits, places, entrées et
+// sorties, effectifs mois par mois, fiches à compléter) et le bilan d'activité d'une période —
+// LA restitution attendue par la Ville, France Travail, le FSE… (heures, bénéficiaires,
+// assiduité des émargements clôturés, typologie).
 export default async function RapportsPage({
   searchParams,
 }: {
-  searchParams: Promise<{ funder?: string; from?: string; to?: string }>;
+  searchParams: Promise<{ funder?: string; from?: string; to?: string; vue?: string }>;
 }) {
   const params = await searchParams;
   const { orgId } = await requireRole(["admin", "coordinator"]);
@@ -39,11 +46,22 @@ export default async function RapportsPage({
     ? params.funder
     : null;
 
+  const vue = params.vue === "bilan" ? "bilan" : "tableau";
   let report: FunderReport | null = null;
-  if (funderId) {
+  let dashboard: FunderDashboard | null = null;
+  if (funderId && vue === "bilan") {
     const data = await loadFunderReportData(orgId, funderId, from, to);
     if (data) report = computeFunderReport(data);
   }
+  if (funderId && vue === "tableau") {
+    const data = await loadFunderDashboardData(orgId, funderId);
+    if (data) dashboard = computeFunderDashboard(data);
+  }
+  const tabHref = (v: "tableau" | "bilan") => {
+    const q = new URLSearchParams({ funder: funderId ?? "", ...(params.from ? { from } : {}), ...(params.to ? { to } : {}) });
+    if (v === "bilan") q.set("vue", "bilan");
+    return `/rapports?${q.toString()}`;
+  };
 
   const exportQuery = `?from=${from}&to=${to}`;
 
@@ -52,16 +70,39 @@ export default async function RapportsPage({
       <div>
         <h1 className="text-2xl font-semibold tracking-tight">Rapports</h1>
         <p className="mt-1 text-sm text-muted-foreground">
-          Bilan d&apos;activité par financeur : heures réalisées, bénéficiaires, assiduité émargée, typologie des publics.
+          Par financeur : le tableau de bord du jour (inscrits, places, entrées et sorties, fiches à compléter) et le bilan d&apos;activité d&apos;une période (heures, bénéficiaires, assiduité, typologie).
         </p>
       </div>
 
-      <ReportFilters funders={funders ?? []} funderId={funderId} from={from} to={to} />
+      <ReportFilters funders={funders ?? []} funderId={funderId} from={from} to={to} showPeriod={vue === "bilan"} />
+
+      {funderId && (
+        <nav className="flex gap-1 border-b" aria-label="Vues du financeur">
+          {([
+            ["tableau", "Tableau de bord"],
+            ["bilan", "Bilan de la période"],
+          ] as const).map(([key, label]) => (
+            <Link
+              key={key}
+              href={tabHref(key)}
+              className={cn(
+                "-mb-px border-b-2 px-3 py-2 text-sm font-medium transition-colors",
+                vue === key ? "border-primary text-foreground" : "border-transparent text-muted-foreground hover:border-border hover:text-foreground",
+              )}
+              aria-current={vue === key ? "page" : undefined}
+            >
+              {label}
+            </Link>
+          ))}
+        </nav>
+      )}
+
+      {dashboard && <FunderDashboardView d={dashboard} />}
 
       {!funderId && (
         <Card>
           <CardContent className="py-10 text-center text-sm text-muted-foreground">
-            Choisissez un financeur pour générer son bilan.
+            Choisissez un financeur pour voir son tableau de bord et son bilan.
           </CardContent>
         </Card>
       )}
@@ -176,48 +217,6 @@ export default async function RapportsPage({
         </>
       )}
     </div>
-  );
-}
-
-function Kpi({ label, value, sub }: { label: string; value: string; sub?: string }) {
-  return (
-    <Card>
-      <CardContent className="pt-6">
-        <p className="text-xs uppercase tracking-wide text-muted-foreground">{label}</p>
-        <p className="mt-2 text-2xl font-semibold">{value}</p>
-        {sub && <p className="mt-1 text-xs text-muted-foreground">{sub}</p>}
-      </CardContent>
-    </Card>
-  );
-}
-
-function DistTable({ title, dist }: { title: string; dist: { label: string; count: number }[] }) {
-  const total = dist.reduce((s, d) => s + d.count, 0);
-  return (
-    <Card>
-      <CardHeader className="pb-2">
-        <CardTitle className="text-sm">{title}</CardTitle>
-      </CardHeader>
-      <CardContent>
-        {dist.length === 0 ? (
-          <p className="text-sm text-muted-foreground">—</p>
-        ) : (
-          <ul className="space-y-1 text-sm">
-            {dist.map((d) => (
-              <li key={d.label} className="flex items-baseline justify-between gap-2">
-                <span className={d.label === "Non renseigné" ? "text-muted-foreground" : ""}>{d.label}</span>
-                <span className="whitespace-nowrap font-medium">
-                  {d.count}
-                  <span className="ml-1 text-xs font-normal text-muted-foreground">
-                    {total > 0 ? `${Math.round((d.count / total) * 100)} %` : ""}
-                  </span>
-                </span>
-              </li>
-            ))}
-          </ul>
-        )}
-      </CardContent>
-    </Card>
   );
 }
 
