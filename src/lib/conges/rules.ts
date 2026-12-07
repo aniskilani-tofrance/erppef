@@ -33,6 +33,14 @@ export function initialStatus(contract: ContractType, kind?: AbsenceKind): Absen
   return needsApproval(contract, kind) ? "en_attente" : "approuvee";
 }
 
+// Absence ajoutée par l'équipe depuis la fiche formateur : validée seulement si la direction
+// (admin) la saisit ; congé, maladie ou formation saisi par la coordination ou la formatrice
+// → « À valider ». La base applique la même règle (migration 0063).
+export function teamEntryStatus(kind: AbsenceKind, role: string): AbsenceStatus {
+  if (role === "admin") return "approuvee";
+  return ALWAYS_VALIDATED.includes(kind) ? "en_attente" : "approuvee";
+}
+
 // Libellé du bouton et du message de confirmation selon le contrat et le type d'absence
 export function requestWording(contract: ContractType, kind?: AbsenceKind): { button: string; done: string } {
   return needsApproval(contract, kind)

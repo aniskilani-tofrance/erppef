@@ -37,6 +37,7 @@ export const APP_UPDATES: AppUpdate[] = [
     items: [
       { text: "Menu « Congés » : congé, maladie et formation sont des demandes, pour tous les contrats (salarié, vacataire, prestataire, stagiaire, bénévole). Vous recevez la réponse par e-mail ; tant que c'est « À valider », vous pouvez retirer la demande.", roles: ALL },
       { text: "Seule la direction valide ou refuse ; la coordination voit « À valider par la direction » et prépare les remplacements. Une autre absence d'un non-salarié reste enregistrée directement.", roles: TEAM },
+      { text: "Même règle quand l'absence est ajoutée depuis la fiche d'un formateur : saisie par la coordination ou la formatrice, elle part « À valider ». La base de données bloque toute validation qui ne vient pas de la direction.", roles: TEAM },
     ],
     training: [{ moduleId: "f3-reflexes", lessonId: "imprevus", label: "Les imprévus : absence, congé, retard" }],
   },

@@ -52,3 +52,14 @@ describe("règles du module congés — congé, maladie, formation validés par 
     expect(requestWording("benevole", "autre").button).toBe("Déclarer une absence");
   });
 });
+
+describe("absence ajoutée depuis la fiche formateur (07/12/2026)", () => {
+  it("direction (admin) : validée ; coordination ou formatrice : congé, maladie, formation « À valider »", async () => {
+    const { teamEntryStatus } = await import("@/lib/conges/rules");
+    expect(teamEntryStatus("conge", "admin")).toBe("approuvee");
+    for (const role of ["coordinator", "trainer"]) {
+      for (const kind of ["conge", "maladie", "formation"] as const) expect(teamEntryStatus(kind, role), `${role} / ${kind}`).toBe("en_attente");
+      expect(teamEntryStatus("autre", role)).toBe("approuvee");
+    }
+  });
+});

@@ -49,7 +49,7 @@ export function AbsenceManager({ trainerId, absences, canDecide = false }: { tra
         toast.error(result.error);
         return;
       }
-      toast.success("Absence enregistrée.");
+      toast.success(result.message ?? "Absence enregistrée.");
       setStartsOn("");
       setEndsOn("");
     });

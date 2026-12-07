@@ -225,6 +225,7 @@ export const HELP_SECTIONS: HelpSection[] = [
         steps: [
           "Menu « Congés » : les demandes à valider, les absences à venir de toute l'équipe, l'historique des décisions. Aussi sur la fiche de chaque formateur (carte « Absences et congés ») et dans « À faire aujourd'hui ».",
           "Congé, maladie et formation sont toujours à valider, quel que soit le contrat : vous recevez un e-mail « À valider : … » avec le nombre de séances déjà planifiées sur la période.",
+          "Même règle depuis la fiche d'un formateur (« Ajouter une absence ») : saisie par la direction, l'absence est validée ; saisie par la coordination ou la formatrice, un congé, une maladie ou une formation part « À valider » et la direction reçoit l'e-mail. La base de données applique la même règle, quel que soit le chemin.",
           "Seule la direction (compte admin) voit les boutons « Valider » / « Refuser » (avec un mot pour le formateur, prévenu par e-mail). La coordination voit les demandes « À valider par la direction » et prépare les remplacements.",
           "Autre absence d'un vacataire, prestataire, stagiaire ou bénévole : enregistrée sans validation, vous recevez l'e-mail d'information.",
           "Seules les absences validées sont prises en compte par le moteur et affichées dans le bandeau « Absences » du Planning.",
