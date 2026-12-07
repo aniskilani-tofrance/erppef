@@ -7,6 +7,8 @@ import { createClient } from "@/lib/supabase/server";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { translatePgError } from "@/lib/pg-errors";
 import { inviteUser } from "@/lib/invitations";
+import { teamEntryStatus } from "@/lib/conges/rules";
+import { notifyAbsenceToValidate } from "@/lib/conges/notify";
 
 const trainerSchema = z.object({
   id: z.string().uuid().optional(),
@@ -27,7 +29,7 @@ const trainerSchema = z.object({
   isActive: z.boolean(),
 });
 
-export type ActionResult = { ok: true } | { ok: false; error: string };
+export type ActionResult = { ok: true; message?: string } | { ok: false; error: string };
 export type TrainerUpsertResult =
   | { ok: true; invitation: "envoyee" | "compte_existant" | "sans_email" | "echec" }
   | { ok: false; error: string };
@@ -220,8 +222,11 @@ export async function addAbsence(raw: z.infer<typeof absenceSchema>): Promise<Ac
   if (!parsed.success) return { ok: false, error: "Données invalides" };
   const d = parsed.data;
 
-  const { orgId } = await requireRole(["admin", "coordinator", "trainer"]);
+  const { orgId, role, userId } = await requireRole(["admin", "coordinator", "trainer"]);
   const supabase = await createClient();
+  // Congé, maladie, formation : validés par la direction seulement (saisie admin = validée)
+  const status = teamEntryStatus(d.kind, role);
+  const now = new Date().toISOString();
 
   const { error } = await supabase.from("trainer_absences").insert({
     org_id: orgId,
@@ -230,11 +235,31 @@ export async function addAbsence(raw: z.infer<typeof absenceSchema>): Promise<Ac
     ends_on: d.endsOn,
     kind: d.kind,
     note: d.note,
+    status,
+    requested_by: status === "en_attente" ? userId : null,
+    decided_by: role === "admin" ? userId : null,
+    decided_at: role === "admin" ? now : null,
   });
 
   if (error) return { ok: false, error: translatePgError(error) };
+  if (status === "en_attente") {
+    const admin = createAdminClient();
+    const [{ data: t }, { data: me }] = await Promise.all([
+      admin.from("trainers").select("first_name, last_name").eq("id", d.trainerId).maybeSingle(),
+      admin.from("profiles").select("full_name").eq("id", userId).maybeSingle(),
+    ]);
+    await notifyAbsenceToValidate(orgId, {
+      trainerId: d.trainerId,
+      trainerName: t ? `${t.first_name} ${t.last_name}`.trim() : "Formateur",
+      startsOn: d.startsOn,
+      endsOn: d.endsOn,
+      kind: d.kind,
+      enteredBy: (me?.full_name as string | null) ?? null,
+    });
+  }
   revalidatePath(`/formateurs/${d.trainerId}`);
-  return { ok: true };
+  revalidatePath("/conges");
+  return { ok: true, message: status === "en_attente" ? "Absence enregistrée « À valider » : la direction est prévenue." : "Absence enregistrée." };
 }
 
 export async function deleteAbsence(id: string, trainerId: string): Promise<ActionResult> {
