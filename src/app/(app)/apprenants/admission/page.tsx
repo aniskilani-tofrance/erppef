@@ -3,7 +3,7 @@ import Link from "next/link";
 import { requireRole } from "@/lib/auth";
 import { loadDeniedModules } from "@/lib/module-access";
 import { createClient } from "@/lib/supabase/server";
-import { Download } from "lucide-react";
+import { Download, Mail, Phone } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
@@ -28,6 +28,10 @@ import { MessageTemplatesDialog } from "@/components/admission/message-templates
 import { SignupLinkButton } from "@/components/admission/signup-link-button";
 import { BulkTestButton } from "@/components/admission/bulk-test-button";
 import { formatPhone } from "@/lib/admission/phone";
+import { telLink } from "@/lib/leads/templates";
+import { excerpt, profilOf } from "@/lib/admission/profil";
+import { LearnerFormDialog } from "@/components/apprenants/learner-form-dialog";
+import { learnerFormInitial, type LearnerFormRow } from "@/lib/apprenants/form-initial";
 import { readWaitlistSheetState, spreadsheetUrl } from "@/lib/admission/waitlist-sheet";
 import { WaitlistSheetControls } from "@/components/admission/waitlist-sheet-controls";
 import { ADMISSION_STATUSES, admissionBadgeClass, reasonFits, reasonLabel } from "@/lib/admission/status";
@@ -76,19 +80,37 @@ type AppointmentRow = {
   gcal_error: string | null;
 };
 
-type LearnerRow = {
-  id: string;
-  first_name: string;
-  last_name: string;
+// Ligne complète de la table learners : la liste d'attente montre les notes et ouvre la fiche.
+type LearnerRow = LearnerFormRow & {
   learner_no: number | null;
-  phone: string | null;
   admission_status: string | null;
   level_assessed: string | null;
   created_at: string;
-  contact_source?: string | null;
-  contact_source_detail?: string | null;
-  prescriber?: string | null;
+  availability?: unknown;
 };
+
+// Une ligne de notes : courte, affichée en entier ; longue, le début puis « lire tout ».
+function NoteLine({ label, text }: { label: string; text: string }) {
+  const { short, truncated } = excerpt(text);
+  if (!truncated) {
+    return (
+      <p className="whitespace-pre-line">
+        <span className="text-muted-foreground">{label} : </span>
+        {text}
+      </p>
+    );
+  }
+  return (
+    <details className="group">
+      <summary className="cursor-pointer list-none">
+        <span className="text-muted-foreground">{label} : </span>
+        <span className="group-open:hidden">{short}</span>
+        <span className="ml-1 text-primary underline-offset-2 hover:underline group-open:hidden">lire tout</span>
+      </summary>
+      <p className="whitespace-pre-line">{text}</p>
+    </details>
+  );
+}
 
 function fmtDay(iso: string | null): string {
   return iso ? new Date(iso).toLocaleDateString("fr-FR", { day: "2-digit", month: "2-digit", timeZone: "Europe/Paris" }) : "—";
@@ -108,6 +130,8 @@ function LearnerRows({
   appointments,
   showReason = false,
   showArrival = false,
+  showProfile = false,
+  sourceDetails = [],
 }: {
   rows: LearnerRow[];
   empty: string;
@@ -121,6 +145,8 @@ function LearnerRows({
   appointments: Map<string, AppointmentView>;
   showReason?: boolean;
   showArrival?: boolean; // « arrivé le … » sous le nom (liste classée par ordre d'inscription)
+  showProfile?: boolean; // notes de la fiche (disponibilités), besoin, dernier échange, e-mail
+  sourceDetails?: string[]; // suggestions de provenance de la fiche
 }) {
   if (rows.length === 0) return <p className="py-4 text-sm text-muted-foreground">{empty}</p>;
   const lastContactAt = (id: string) => history.get(id)?.[0]?.contactedAt ?? null;
@@ -157,8 +183,47 @@ function LearnerRows({
                   </span>
                 );
               })()}
+              {showProfile && (() => {
+                // Notes de la fiche (c'est là qu'on écrit les disponibilités), besoin, dernier échange
+                const p = profilOf(l, (history.get(l.id) ?? []).find((h) => h.note?.trim()) ?? null);
+                if (!p.notes && !p.need && !p.availability && !p.lastExchange) {
+                  return <span className="mt-1 block text-xs font-normal italic text-muted-foreground">Aucune note : le crayon ouvre la fiche pour noter ses disponibilités.</span>;
+                }
+                return (
+                  <div className="mt-1 max-w-md space-y-0.5 text-xs font-normal">
+                    {p.notes && <NoteLine label="Notes" text={p.notes} />}
+                    {p.availability && (
+                      <p>
+                        <span className="text-muted-foreground">Disponibilités : </span>
+                        {p.availability}
+                      </p>
+                    )}
+                    {p.need && <NoteLine label="Besoin" text={p.need} />}
+                    {p.lastExchange && <NoteLine label={`Dernier échange (${p.lastExchange.day})`} text={p.lastExchange.text} />}
+                  </div>
+                );
+              })()}
             </TableCell>
-            <TableCell className="text-sm text-muted-foreground">{formatPhone(l.phone)}</TableCell>
+            <TableCell className="text-sm">
+              {(() => {
+                // Toucher le numéro lance l'appel (téléphone, ou application d'appel sur ordinateur)
+                const href = telLink(l.phone);
+                return href ? (
+                  <a href={href} className="inline-flex items-center gap-1 whitespace-nowrap font-medium text-primary hover:underline" title="Appeler">
+                    <Phone className="h-3.5 w-3.5 shrink-0" />
+                    {formatPhone(l.phone)}
+                  </a>
+                ) : (
+                  <span className="text-muted-foreground">{formatPhone(l.phone)}</span>
+                );
+              })()}
+              {showProfile && l.email?.includes("@") && (
+                <a href={`mailto:${l.email.trim()}`} className="mt-0.5 flex items-center gap-1 break-all text-xs text-muted-foreground hover:underline">
+                  <Mail className="h-3 w-3 shrink-0" />
+                  {l.email.trim()}
+                </a>
+              )}
+            </TableCell>
             <TableCell><AdmissionBadge status={l.admission_status} /></TableCell>
             <TableCell className="hidden text-sm text-muted-foreground sm:table-cell">
               {lastContactAt(l.id) ? fmtDay(lastContactAt(l.id)) : `arrivé le ${fmtDay(l.created_at)}`}
@@ -193,6 +258,7 @@ function LearnerRows({
                   history={history.get(l.id) ?? []}
                   nextAppointment={appointments.get(l.id) ?? null}
                 />
+                <LearnerFormDialog initial={learnerFormInitial(l)} sourceDetails={sourceDetails} />
                 {assistant && <BriefButton learnerId={l.id} learnerName={`${l.first_name} ${l.last_name}`} />}
                 {poeiByLearner && <ProposePoeiButton learnerId={l.id} candidateId={poeiByLearner.get(l.id) ?? null} />}
               </span>
@@ -328,7 +394,8 @@ export default async function AdmissionPage() {
   const [{ data: learners }, { data: contacts }, { data: meetingRows }, { data: rooms }, { data: profile }, { data: pendingTests }, templates, h] = await Promise.all([
     supabase
       .from("learners")
-      .select("id, first_name, last_name, learner_no, phone, email, admission_status, level_assessed, created_at, contact_source, contact_source_detail, prescriber")
+      // Ligne complète : la liste d'attente montre les notes et le crayon ouvre la fiche
+      .select("*")
       .order("created_at", { ascending: true }),
     supabase
       .from("learner_contacts")
@@ -359,6 +426,8 @@ export default async function AdmissionPage() {
   const poeiDenied = (await loadDeniedModules(userId, orgId)).includes("candidats_poei");
   const poeiByLearner = poeiDenied ? null : new Map((poeiRows ?? []).map((r) => [r.learner_id as string, r.id as string]));
   const senderFirstName = profile?.full_name?.trim().split(/\s+/)[0] ?? null;
+  // Précisions de provenance déjà saisies : suggestions de la fiche (crayon)
+  const sourceDetails = [...new Set((learners ?? []).map((l) => l.contact_source_detail?.trim()).filter((d): d is string => Boolean(d)))].sort((a, b) => a.localeCompare(b, "fr"));
   // Google Sheet relié à la liste d'attente (onglet réécrit chaque lundi)
   const { data: orgRow } = await supabase.from("organizations").select("settings").eq("id", orgId).maybeSingle();
   const sheetState = readWaitlistSheetState(orgRow?.settings ?? null);
@@ -637,7 +706,7 @@ export default async function AdmissionPage() {
           </p>
         </CardHeader>
         <CardContent>
-          <LearnerRows rows={toContact} showArrival senderFirstName={senderFirstName} history={historyByLearner} groupsOf={groupsByLearnerMap} templates={templates} pendingTestUrl={pendingTestUrl} poeiByLearner={poeiByLearner} assistant={assistant} appointments={appointmentByLearner} empty="Personne à contacter : tous les nouveaux ont été joints. Les fiches déposées dans le Drive arrivent ici chaque nuit." />
+          <LearnerRows sourceDetails={sourceDetails} rows={toContact} showArrival senderFirstName={senderFirstName} history={historyByLearner} groupsOf={groupsByLearnerMap} templates={templates} pendingTestUrl={pendingTestUrl} poeiByLearner={poeiByLearner} assistant={assistant} appointments={appointmentByLearner} empty="Personne à contacter : tous les nouveaux ont été joints. Les fiches déposées dans le Drive arrivent ici chaque nuit." />
           {toContact.length > 80 && (
             <p className="mt-2 text-xs text-muted-foreground">
               80 premiers affichés — <Link href="/apprenants?statut=nouveau" className="underline">voir tous les nouveaux</Link>.
@@ -654,7 +723,7 @@ export default async function AdmissionPage() {
           </p>
         </CardHeader>
         <CardContent>
-          <LearnerRows rows={toInvite} senderFirstName={senderFirstName} history={historyByLearner} groupsOf={groupsByLearnerMap} templates={templates} pendingTestUrl={pendingTestUrl} poeiByLearner={poeiByLearner} assistant={assistant} appointments={appointmentByLearner} empty="Aucun contacté en attente de convocation." />
+          <LearnerRows sourceDetails={sourceDetails} rows={toInvite} senderFirstName={senderFirstName} history={historyByLearner} groupsOf={groupsByLearnerMap} templates={templates} pendingTestUrl={pendingTestUrl} poeiByLearner={poeiByLearner} assistant={assistant} appointments={appointmentByLearner} empty="Aucun contacté en attente de convocation." />
         </CardContent>
       </Card>
 
@@ -666,7 +735,7 @@ export default async function AdmissionPage() {
           </p>
         </CardHeader>
         <CardContent>
-          <LearnerRows rows={toEnroll} senderFirstName={senderFirstName} history={historyByLearner} groupsOf={groupsByLearnerMap} templates={templates} pendingTestUrl={pendingTestUrl} poeiByLearner={poeiByLearner} assistant={assistant} appointments={appointmentByLearner} empty="Personne en attente d'inscription." />
+          <LearnerRows sourceDetails={sourceDetails} rows={toEnroll} senderFirstName={senderFirstName} history={historyByLearner} groupsOf={groupsByLearnerMap} templates={templates} pendingTestUrl={pendingTestUrl} poeiByLearner={poeiByLearner} assistant={assistant} appointments={appointmentByLearner} empty="Personne en attente d'inscription." />
         </CardContent>
       </Card>
 
@@ -685,12 +754,12 @@ export default async function AdmissionPage() {
             )}
           </div>
           <p className="text-xs text-muted-foreground">
-            Classée par <b>ordre d&apos;arrivée</b>. La personne <b>veut venir</b>, mais la place proposée ne convenait pas (horaire, garde d&apos;enfant…) ou aucun groupe compatible n&apos;existe. Dès qu&apos;une place se libère, inscrivez-la depuis la fiche du groupe : elle passe « Inscrit » toute seule. À ne pas confondre avec « Sans suite » plus bas.
+            Classée par <b>ordre d&apos;arrivée</b>. La personne <b>veut venir</b>, mais la place proposée ne convenait pas (horaire, garde d&apos;enfant…) ou aucun groupe compatible n&apos;existe. Dès qu&apos;une place se libère, inscrivez-la depuis la fiche du groupe : elle passe « Inscrit » toute seule. À ne pas confondre avec « Sans suite » plus bas. Sous chaque nom : ses notes (disponibilités), son besoin et le dernier échange ; touchez le numéro pour appeler, le crayon ouvre sa fiche complète.
           </p>
           <WaitlistSheetControls sheet={waitlistSheet} serviceEmail={process.env.GDRIVE_SERVICE_ACCOUNT_EMAIL ?? null} />
         </CardHeader>
         <CardContent>
-          <LearnerRows rows={waiting} senderFirstName={senderFirstName} history={historyByLearner} groupsOf={groupsByLearnerMap} templates={templates} pendingTestUrl={pendingTestUrl} poeiByLearner={poeiByLearner} assistant={assistant} appointments={appointmentByLearner} showReason empty="Personne en liste d'attente." />
+          <LearnerRows sourceDetails={sourceDetails} showProfile rows={waiting} senderFirstName={senderFirstName} history={historyByLearner} groupsOf={groupsByLearnerMap} templates={templates} pendingTestUrl={pendingTestUrl} poeiByLearner={poeiByLearner} assistant={assistant} appointments={appointmentByLearner} showReason empty="Personne en liste d'attente." />
         </CardContent>
       </Card>
 
@@ -708,7 +777,7 @@ export default async function AdmissionPage() {
             <details>
               <summary className="cursor-pointer text-sm text-muted-foreground">Afficher les {closed.length} dossiers clos</summary>
               <div className="mt-2">
-                <LearnerRows rows={closed} senderFirstName={senderFirstName} history={historyByLearner} groupsOf={groupsByLearnerMap} templates={templates} pendingTestUrl={pendingTestUrl} poeiByLearner={poeiByLearner} assistant={assistant} appointments={appointmentByLearner} showReason empty="Aucun dossier clos." />
+                <LearnerRows sourceDetails={sourceDetails} rows={closed} senderFirstName={senderFirstName} history={historyByLearner} groupsOf={groupsByLearnerMap} templates={templates} pendingTestUrl={pendingTestUrl} poeiByLearner={poeiByLearner} assistant={assistant} appointments={appointmentByLearner} showReason empty="Aucun dossier clos." />
                 {closed.length > 80 && (
                   <p className="mt-2 text-xs text-muted-foreground">
                     80 plus récents affichés — <Link href="/apprenants?statut=sans_suite" className="underline">voir tous les dossiers clos</Link>.

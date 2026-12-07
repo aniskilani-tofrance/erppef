@@ -8,6 +8,7 @@ import {
   Table, TableBody, TableCell, TableHead, TableHeader, TableRow,
 } from "@/components/ui/table";
 import { LearnerFormDialog } from "@/components/apprenants/learner-form-dialog";
+import { learnerFormInitial } from "@/lib/apprenants/form-initial";
 import { learnerRef } from "@/lib/refs";
 import { LearnerImportDialog } from "@/components/apprenants/learner-import-dialog";
 import { DriveSyncButton } from "@/components/apprenants/drive-sync-button";
@@ -440,41 +441,7 @@ export default async function ApprenantsPage({
                         const p = positionnementByLearner.get(l.id);
                         return p?.synthese ? <PositionnementDetail synthese={p.synthese} level={p.level} completedAt={p.completedAt} /> : null;
                       })()}
-                      initial={{
-                        id: l.id,
-                        photoUrl: l.photo_url ?? null,
-                        firstName: l.first_name,
-                        lastName: l.last_name,
-                        phone: l.phone ?? "",
-                        email: l.email ?? "",
-                        firstLanguage: l.first_language ?? "",
-                        levelAssessed: l.level_assessed ?? "",
-                        franceTravailId: l.france_travail_id ?? "",
-                        notes: l.notes ?? "",
-                        birthDate: l.birth_date ?? "",
-                        gender: l.gender ?? "nc",
-                        nationality: l.nationality ?? "",
-                        address: l.address ?? "",
-                        city: l.city ?? "",
-                        postalCode: l.postal_code ?? "",
-                        district: l.district ?? "nc",
-                        qpv: l.qpv == null ? "nc" : l.qpv ? "oui" : "non",
-                        activityStatus: l.activity_status ?? "nc",
-                        rqth: l.rqth == null ? "nc" : l.rqth ? "oui" : "non",
-                        educationLevel: l.education_level ?? "nc",
-                        prescriber: l.prescriber ?? "",
-                        entryGoal: l.entry_goal ?? "nc",
-                        entryNeed: l.entry_need ?? "",
-                        entryInterviewOn: l.entry_interview_on ?? "",
-                        contactSource: l.contact_source ?? "nc",
-                        contactSourceDetail: l.contact_source_detail ?? "",
-                        admissionStatus: l.admission_status ?? "nouveau",
-                        whatsappGroupConsent: l.whatsapp_group_consent == null ? "nc" : l.whatsapp_group_consent ? "oui" : "non",
-                        oralTestOn: l.oral_test_on ?? "",
-                        oralTestLevel: l.oral_test_level ?? "nd",
-                        oralTestEvaluator: l.oral_test_evaluator ?? "",
-                        oralTestComment: l.oral_test_comment ?? "",
-                      }}
+                      initial={learnerFormInitial(l)}
                     />
                     <AppointmentDialog
                       learnerId={l.id}

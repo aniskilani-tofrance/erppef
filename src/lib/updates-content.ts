@@ -30,6 +30,18 @@ const LEADS: AppRole[] = ["admin", "coordinator", "setter"]; // le mini-CRM des 
 
 export const APP_UPDATES: AppUpdate[] = [
   {
+    id: "2026-12-07-liste-attente-notes-appel",
+    date: "2026-12-07",
+    title: "Liste d'attente : notes, appel en un clic et fiche complète",
+    summary: "Sur la liste d'attente, vous voyez sous chaque nom ses notes (disponibilités), son besoin et le dernier échange, vous l'appelez en touchant son numéro, et le crayon ouvre sa fiche.",
+    items: [
+      { text: "Apprenants → Admission → carte « Liste d'attente » : sous chaque nom, les notes de la fiche (c'est là qu'on écrit les disponibilités), le besoin et le dernier échange noté. Un texte long se déplie avec « lire tout ».", roles: TEAM },
+      { text: "Touchez le numéro pour appeler (le téléphone compose tout seul) ; l'e-mail ouvre un message. WhatsApp et le carnet de contacts restent à côté.", roles: TEAM },
+      { text: "Le crayon ouvre la fiche complète de la personne depuis toutes les listes de l'admission : complétez ses notes juste après l'appel.", roles: TEAM },
+    ],
+    training: [{ moduleId: "c3-equipe", lessonId: "admission", label: "L'admission : WhatsApp, réunion d'information, entretien oral" }],
+  },
+  {
     id: "2026-12-07-tableau-de-bord-financeur",
     date: "2026-12-07",
     title: "Tableau de bord par financeur, liste filtrée par cours et export tableur",
@@ -141,7 +153,7 @@ export const APP_UPDATES: AppUpdate[] = [
       { text: "Apprenants → Admission → carte « Liste d'attente » → « Relier un Google Sheet » : partage « Limité », le compte de l'ERP en Éditeur, puis le lien. L'onglet « Liste d'attente (ERP) » est créé et réécrit chaque lundi matin.", roles: TEAM },
       { text: "N'écrivez rien dans l'onglet de l'ERP : vos notes vont dans un autre onglet du même Sheet. Les motifs se corrigent dans l'ERP (« Noter un contact »).", roles: TEAM },
     ],
-    training: [{ moduleId: "c3-equipe", lessonId: "admission", label: "Le parcours d'admission" }],
+    training: [{ moduleId: "c3-equipe", lessonId: "admission", label: "L'admission : WhatsApp, réunion d'information, entretien oral" }],
   },
   {
     id: "2026-11-08-prospection-api-lemlist",
@@ -165,7 +177,7 @@ export const APP_UPDATES: AppUpdate[] = [
       { text: "Apprenants → Admission → carte « Liste d'attente — à reproposer » → « Exporter (tableur) ». Colonnes : rang, N°, prénom, nom, téléphone, e-mail, niveau évalué, date d'arrivée, motif de l'attente, dernier contact, provenance.", roles: TEAM },
       { text: "Google Sheets : Fichier → Importer → Importer le fichier. Excel : double-clic. C'est une photo du moment : réexportez pour une liste à jour. Données personnelles : à garder dans l'équipe.", roles: TEAM },
     ],
-    training: [{ moduleId: "c3-equipe", lessonId: "admission", label: "Le parcours d'admission" }],
+    training: [{ moduleId: "c3-equipe", lessonId: "admission", label: "L'admission : WhatsApp, réunion d'information, entretien oral" }],
   },
   {
     id: "2026-11-02-documents-signes-en-classe",
