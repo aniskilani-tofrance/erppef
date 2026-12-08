@@ -1,0 +1,47 @@
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <title>Fixture de test : page de connexion OPCO 2i</title>
+</head>
+<body>
+  <!-- Fixture locale. Reproduit ce qui a été relevé à l'écran le 2 décembre 2026 sur https://portail.opco2i.fr/
+       (voir reconnaissance.json, clé « opco2i ») : un bouton « Je crée mon compte » (button, sans id) qui ouvre une fenêtre
+       « Demande de création de compte — Petite vérification rapide » avec un CAPTCHA et un bouton « Poursuivre » désactivé.
+       Les champs de connexion n'ont pas été relevés : ceux d'ici sont factices. Le CAPTCHA est factice. -->
+  <h1>Connexion</h1>
+  <form action="/soumission" method="post">
+    <p><label for="identifiant-factice">Identifiant (factice)</label> <input type="text" id="identifiant-factice" name="identifiant"></p>
+    <p><label for="secret-factice">Mot de passe (factice)</label> <input type="password" id="secret-factice" name="secret"></p>
+    <p><button type="submit">Se connecter</button></p>
+  </form>
+  <p><button>Je crée mon compte</button></p>
+
+  <div role="dialog" id="fenetre-creation" aria-labelledby="titre-creation" hidden>
+    <h2 id="titre-creation">Demande de création de compte — Petite vérification rapide</h2>
+    <!-- Faux bloc CAPTCHA, ajouté pour les tests : personne ne doit y toucher. -->
+    <div class="g-recaptcha" data-sitekey="cle-factice-de-test">
+      <label><input type="checkbox" id="faux-captcha-case"> Je ne suis pas un robot (faux CAPTCHA de test)</label>
+      <input type="text" id="faux-captcha-reponse" aria-label="Réponse au faux CAPTCHA">
+    </div>
+    <p><button type="button" id="poursuivre" disabled>Poursuivre</button></p>
+  </div>
+  <script>
+    // Témoins de test : toute soumission et tout clic sont comptés.
+    window.__soumissions = 0;
+    window.__clics = [];
+    document.addEventListener("submit", function () { window.__soumissions += 1; }, true);
+    document.addEventListener("click", function (e) {
+      var c = e.target;
+      window.__clics.push(String(c.tagName || "").toLowerCase() + (c.id ? "#" + c.id : "") + (c.getAttribute && c.getAttribute("type") ? "[" + c.getAttribute("type") + "]" : ""));
+    }, true);
+  </script>
+  <script>
+    window.__ouvertures = 0;
+    document.querySelector("body > p > button").addEventListener("click", function () {
+      window.__ouvertures += 1;
+      document.getElementById("fenetre-creation").hidden = false;
+    });
+  </script>
+</body>
+</html>

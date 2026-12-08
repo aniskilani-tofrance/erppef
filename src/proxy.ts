@@ -2,6 +2,7 @@ import { createServerClient } from "@supabase/ssr";
 import { NextResponse, type NextRequest } from "next/server";
 import { isDenied, moduleOfPath } from "@/lib/modules";
 import { stagiairePathAllowed } from "@/lib/stagiaire-paths";
+import { clientPathAllowed } from "@/lib/org-kind";
 
 // Rafraîchit la session Supabase (cookies) et redirige les non-connectés vers /login.
 // La vraie protection (rôles, org) vit dans les layouts et les Server Actions (requireRole).
@@ -60,12 +61,32 @@ export async function proxy(request: NextRequest) {
     // API de veille Qualiopi (collecteur Manus) : jeton de service Bearer vérifié dans chaque route.
     request.nextUrl.pathname.startsWith("/api/veille") ||
     // API du collecteur de veille des financements : même jeton de service, vérifié dans la route.
-    request.nextUrl.pathname.startsWith("/api/financements/opportunites");
+    request.nextUrl.pathname.startsWith("/api/financements/opportunites") ||
+    // API de l'extension Chrome du module OPCO : jeton personnel Bearer vérifié dans chaque route.
+    request.nextUrl.pathname.startsWith("/api/opco/extension/");
 
   if (!user && !isAuthRoute) {
     const url = request.nextUrl.clone();
     url.pathname = "/login";
     return NextResponse.redirect(url);
+  }
+
+  // Organisme client du module OPCO (migration 0065) : seulement le module, toutes méthodes
+  // confondues (une Server Action part en POST vers l'adresse de sa page). La base et
+  // requireRole refusent aussi : ce filtre évite surtout d'afficher les pages de l'ERP.
+  if (user && !isAuthRoute) {
+    const {
+      data: { session },
+    } = await supabase.auth.getSession();
+    if (jwtClaim(session?.access_token, "org_kind") === "opco_client" && !clientPathAllowed(request.nextUrl.pathname)) {
+      if (request.method !== "GET") {
+        return new NextResponse("Accès refusé : votre organisation n'a accès qu'au module OPCO.", { status: 403 });
+      }
+      const url = request.nextUrl.clone();
+      url.pathname = "/opco";
+      url.search = "";
+      return NextResponse.redirect(url);
+    }
   }
 
   // Stagiaire : seulement ses pages (groupes, planning, émargement, formation, aide).
@@ -105,7 +126,7 @@ export async function proxy(request: NextRequest) {
   return response;
 }
 
-function jwtClaim(token: string | undefined, key: "app_role" | "org_id"): string | null {
+function jwtClaim(token: string | undefined, key: "app_role" | "org_id" | "org_kind"): string | null {
   if (!token) return null;
   try {
     const payload = token.split(".")[1].replace(/-/g, "+").replace(/_/g, "/");

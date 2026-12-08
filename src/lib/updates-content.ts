@@ -30,6 +30,19 @@ const LEADS: AppRole[] = ["admin", "coordinator", "setter"]; // le mini-CRM des 
 
 export const APP_UPDATES: AppUpdate[] = [
   {
+    id: "2026-12-08-module-opco",
+    date: "2026-12-08",
+    title: "Module OPCO : nos comptes prestataire auprès des 11 OPCO, pas à pas",
+    summary: "Un nouveau menu « OPCO » donne, pour chacun des 11 OPCO, la prochaine étape, qui agit, ce qui manque et le message prêt à envoyer ; une extension Chrome préremplit leurs formulaires.",
+    items: [
+      { text: "Menu « OPCO » → « Profil » : saisissez le SIRET puis « Préremplir depuis le SIRET » ; complétez le NDA, Qualiopi, le représentant légal et le contact (e-mail nominatif). La jauge indique ce qu'il manque.", roles: TEAM },
+      { text: "« Tableau de bord » : une carte par OPCO, dans l'ordre conseillé, avec son statut, sa prochaine étape et un seul bouton pour avancer. Les relances dues sont signalées en rouge.", roles: TEAM },
+      { text: "Fiche d'un OPCO : le message de demande prêt à copier ou à ouvrir dans votre messagerie, « Marquer comme fait » après chaque étape, et « J'ai relancé » quand l'OPCO tarde à répondre.", roles: TEAM },
+      { text: "Onglet « Extension Chrome » : installez l'extension, créez votre jeton (affiché une seule fois) et collez-le dans ses options. Elle ne saisit jamais de mot de passe, ne coche aucune case et n'envoie rien.", roles: TEAM },
+    ],
+    training: [{ moduleId: "c6-pilotage", lessonId: "opco", label: "Créer nos comptes auprès des OPCO" }],
+  },
+  {
     id: "2026-12-07-liste-attente-notes-appel",
     date: "2026-12-07",
     title: "Liste d'attente : notes, appel en un clic et fiche complète",

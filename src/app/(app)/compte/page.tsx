@@ -5,7 +5,7 @@ import { PasswordChangeForm } from "@/components/compte/password-change-form";
 import { MyCalendarsCard } from "@/components/compte/my-calendars-card";
 
 export default async function ComptePage() {
-  const { userId, role } = await requireSession();
+  const { userId, role, orgKind } = await requireSession();
   const supabase = await createClient();
 
   const [{ data: profile }, { data: { user } }] = await Promise.all([
@@ -43,7 +43,8 @@ export default async function ComptePage() {
         </CardContent>
       </Card>
 
-      <MyCalendarsCard />
+      {/* Agendas Google de l'ERP : sans objet pour un organisme client du module OPCO. */}
+      {orgKind === "interne" && <MyCalendarsCard />}
 
       <Card>
         <CardHeader>

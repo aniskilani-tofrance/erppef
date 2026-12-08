@@ -790,6 +790,7 @@ export const TRAINING_MODULES: TrainingModule[] = [
       "Générer un bilan financeur complet en 3 clics",
       "Suivre les financements : veille, dossiers, échéances",
       "Écrire un dossier de financement dans l'atelier, avec la bibliothèque et l'IA",
+      "Créer nos comptes prestataire auprès des OPCO, étape par étape",
     ],
     lessons: [
       {
@@ -870,6 +871,25 @@ export const TRAINING_MODULES: TrainingModule[] = [
           instruction: "Ouvrez la Bibliothèque et ajoutez la présentation de l'association en dix lignes : c'est le texte que tous les dossiers réutilisent.",
           href: "/financements/bibliotheque",
           hrefLabel: "Ouvrir la Bibliothèque",
+        },
+      },
+      {
+        id: "opco",
+        title: "Créer nos comptes auprès des OPCO",
+        intro: "Le menu « OPCO » suit nos comptes prestataire auprès des 11 OPCO : pour chacun, la prochaine étape, qui agit et ce qui manque.",
+        steps: [
+          "Onglet « Profil » : tapez le SIRET puis « Préremplir depuis le SIRET » (dénomination, adresse, représentant légal). Ce que vous aviez déjà saisi n'est jamais écrasé. Complétez le NDA, Qualiopi et le contact, avec une adresse e-mail nominative, puis « Enregistrer ».",
+          "« Tableau de bord » : une carte par OPCO, dans l'ordre conseillé. Chaque carte n'a qu'un bouton principal : « Préremplir avec l'extension », « Voir la demande » ou « Ouvrir la fiche ».",
+          "Formulaire en ligne : le bouton ouvre la page de l'OPCO ; cliquez alors sur l'icône de l'extension Chrome. Elle remplit les champs ; vous saisissez le mot de passe, cochez les cases et envoyez vous-même.",
+          "Demande par e-mail ou par téléphone : la fiche de l'OPCO affiche le message rédigé à partir du profil. « Copier le message » ou « Ouvrir dans ma messagerie », relisez, envoyez. Les passages surlignés sont à compléter.",
+          "Après chaque étape : « Marquer comme fait ». Quand c'est à l'OPCO de répondre, l'ERP compte les jours ; passé le délai, « Relance due » apparaît avec le message de relance, puis « J'ai relancé ».",
+          "Onglet « Extension Chrome » : installation en trois étapes, puis « Créer un jeton ». Le jeton ne s'affiche qu'une fois : collez-le tout de suite dans les options de l'extension.",
+        ],
+        tip: "Chaque fiche indique ce qui a été vérifié à l'écran et ce qui ne l'est pas (« non confirmée ») : en cas de doute, fiez-vous au portail de l'OPCO.",
+        practice: {
+          instruction: "Ouvrez OPCO → « Profil », préremplissez depuis le SIRET de l'association et enregistrez : regardez la jauge, puis la première carte du tableau de bord.",
+          href: "/opco/profil",
+          hrefLabel: "Ouvrir le profil OPCO",
         },
       },
     ],

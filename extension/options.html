@@ -1,0 +1,59 @@
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Options · Préremplissage OPCO</title>
+  <link rel="stylesheet" href="popup.css">
+  <script type="module" src="options.js"></script>
+</head>
+<body class="page-options">
+  <header class="entete">
+    <img src="icons/icone-32.png" alt="" width="24" height="24">
+    <div class="entete-textes">
+      <strong>Préremplissage OPCO · Options</strong>
+      <span class="entete-organisme">Relier l'extension à l'ERP</span>
+    </div>
+  </header>
+
+  <main class="contenu">
+    <form id="formulaire" class="carte" novalidate>
+      <h1>Connexion à l'ERP</h1>
+      <p class="sous-titre">Le jeton est gardé dans ce navigateur seulement. Il ne sert qu'à dialoguer avec l'ERP et n'est jamais transmis aux sites des OPCO.</p>
+
+      <label for="base">Adresse de l'ERP</label>
+      <input id="base" name="base" type="url" inputmode="url" autocomplete="off" spellcheck="false" required>
+      <p class="discret">Par défaut : https://pef-erp.vercel.app</p>
+      <p id="avertissement-base" class="alerte" hidden></p>
+
+      <label for="jeton">Jeton personnel</label>
+      <div class="ligne">
+        <input id="jeton" name="jeton" type="password" autocomplete="off" spellcheck="false">
+        <button id="afficher-jeton" type="button" class="secondaire petit" aria-controls="jeton" aria-pressed="false">Afficher</button>
+      </div>
+      <p class="discret">Créez-le dans l'ERP : <a id="lien-jeton" href="https://pef-erp.vercel.app/opco/extension" target="_blank" rel="noopener noreferrer">page Extension du module OPCO</a>. Vous pouvez le révoquer à tout moment depuis cette page.</p>
+
+      <button id="enregistrer" type="submit" class="principal">Enregistrer et vérifier</button>
+      <div id="statut" role="status" aria-live="polite" hidden></div>
+      <button id="oublier" type="button" class="secondaire">Oublier le jeton</button>
+    </form>
+
+    <section class="carte">
+      <h2>Ce que fait l'extension</h2>
+      <ul class="etapes">
+        <li>Sur un formulaire de création de compte d'un OPCO pris en charge, elle demande à l'ERP les valeurs à saisir pour votre organisme.</li>
+        <li>Elle vous montre ces valeurs, puis préremplit la page quand vous cliquez sur « Préremplir cette page ».</li>
+        <li>Quand vous avez terminé, « J'ai terminé cette étape » le note dans l'ERP.</li>
+      </ul>
+      <h2>Ce qu'elle ne fera jamais</h2>
+      <ul class="etapes">
+        <li>Saisir, lire ou garder un mot de passe.</li>
+        <li>Toucher à un CAPTCHA.</li>
+        <li>Cocher une case de consentement, de conditions générales ou de validation.</li>
+        <li>Cliquer sur un bouton d'envoi : c'est toujours vous qui envoyez.</li>
+        <li>Agir sur un autre site que celui de l'OPCO prévu pour l'étape.</li>
+      </ul>
+    </section>
+  </main>
+</body>
+</html>

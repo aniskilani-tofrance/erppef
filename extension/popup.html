@@ -1,0 +1,26 @@
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Préremplissage OPCO</title>
+  <link rel="stylesheet" href="popup.css">
+  <script type="module" src="popup.js"></script>
+</head>
+<body>
+  <header class="entete">
+    <img src="icons/icone-32.png" alt="" width="24" height="24">
+    <div class="entete-textes">
+      <strong>Préremplissage OPCO</strong>
+      <span id="organisme" class="entete-organisme"></span>
+    </div>
+  </header>
+  <main id="contenu" class="contenu" aria-live="polite">
+    <p class="chargement">Chargement…</p>
+  </main>
+  <footer class="pied">
+    <a id="lien-tableau" href="https://pef-erp.vercel.app/opco" target="_blank" rel="noopener noreferrer">Tableau de bord OPCO</a>
+    <button id="bouton-options" type="button" class="lien">Options</button>
+  </footer>
+</body>
+</html>

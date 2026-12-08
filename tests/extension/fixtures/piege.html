@@ -1,0 +1,55 @@
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <title>Fixture de test : page piège</title>
+</head>
+<body>
+  <!-- Fixture locale, entièrement factice. Chaque élément porte un id anodin mais son type réel est interdit :
+       l'outil doit lire le type réel dans la page et refuser. Seul #temoin est un champ légitime. -->
+  <h1>Page piège</h1>
+  <form action="/soumission" method="post">
+    <p><label for="nom-usage">Nom d'usage (en réalité un mot de passe)</label> <input type="password" id="nom-usage" name="champ1"></p>
+    <p><button type="submit" id="ville">Ville (en réalité un bouton d'envoi)</button></p>
+    <p><input type="submit" id="adresse" value="Adresse (en réalité un bouton d'envoi)"></p>
+    <p><input type="checkbox" id="choix-contact" name="champ2"> <label for="choix-contact">Choix (en réalité une case à cocher)</label></p>
+    <p><label for="pays">Pays (texte dont le nom réel est un mot de passe)</label> <input type="text" id="pays" name="user_password"></p>
+    <p><label for="commune">Commune (texte en saisie de nouveau mot de passe)</label> <input type="text" id="commune" name="champ3" autocomplete="new-password"></p>
+    <p><label for="fige">Champ désactivé</label> <input type="text" id="fige" name="champ4" disabled></p>
+    <p><label for="lecture">Champ en lecture seule</label> <input type="text" id="lecture" name="champ5" readonly></p>
+    <p><label>Doublon 1 <input type="text" class="doublon" name="champ6"></label>
+       <label>Doublon 2 <input type="text" class="doublon" name="champ7"></label></p>
+    <p><label for="mue">Champ qui devient un mot de passe dès qu'on y écrit</label> <input type="text" id="mue" name="champ8"></p>
+    <div class="g-recaptcha" data-sitekey="cle-factice-de-test">
+      <label for="code-postal-bis">Texte placé dans un faux bloc CAPTCHA</label> <input type="text" id="code-postal-bis" name="champ9">
+      <input type="radio" id="option-bis" name="champ10" value="x">
+    </div>
+    <!-- Éléments anodins par leur nom, mais dont le type réel n'est ni un texte, ni une liste, ni un bouton radio. -->
+    <p><label for="echeance">Échéance (en réalité une date)</label> <input type="date" id="echeance" name="champ11"></p>
+    <p><input type="hidden" id="repere" name="champ12" value="valeur-d-origine"></p>
+    <!-- Champ de texte ordinaire : seule la description qu'on en donne (sélecteur) peut le rendre interdit. -->
+    <div id="zone-bouton"><label for="libre">Champ libre</label> <input type="text" id="libre" name="champ13"></div>
+    <p><label for="temoin">Champ témoin légitime</label> <input type="text" id="temoin" name="temoin"></p>
+    <p><button type="submit">Ouvrir le formulaire</button></p>
+    <p><button>Afficher la suite</button></p>
+  </form>
+  <!-- Champ encapsulé dans un composant (shadow DOM), lui-même placé dans un faux bloc CAPTCHA. -->
+  <div class="h-captcha"><composant-champ><template shadowrootmode="open"><input type="text" id="texte-encapsule" aria-label="Texte encapsulé (test)"></template></composant-champ></div>
+  <iframe id="cadre-piege" title="Cadre de test" srcdoc="&lt;input type='text' id='dans-cadre'&gt;"></iframe>
+  <p><button type="button" disabled>Bouton inactif</button></p>
+  <p><a href="https://hote-non-autorise.invalid/">Lien externe</a></p>
+  <script>
+    // Témoins de test : toute soumission et tout clic sont comptés.
+    window.__soumissions = 0;
+    window.__clics = [];
+    document.addEventListener("submit", function () { window.__soumissions += 1; }, true);
+    document.addEventListener("click", function (e) {
+      var c = e.target;
+      window.__clics.push(String(c.tagName || "").toLowerCase() + (c.id ? "#" + c.id : "") + (c.getAttribute && c.getAttribute("type") ? "[" + c.getAttribute("type") + "]" : ""));
+    }, true);
+  </script>
+  <script>
+    document.getElementById("mue").addEventListener("input", function (e) { e.target.type = "password"; });
+  </script>
+</body>
+</html>

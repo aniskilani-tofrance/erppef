@@ -1,0 +1,39 @@
+{
+  "manifest_version": 3,
+  "name": "Préremplissage OPCO",
+  "short_name": "OPCO",
+  "version": "0.1.0",
+  "description": "Préremplit, dans votre navigateur, les formulaires de création de compte des OPCO avec les données de votre organisme dans l'ERP. N'envoie jamais rien à votre place.",
+  "minimum_chrome_version": "105",
+  "icons": {
+    "16": "icons/icone-16.png",
+    "32": "icons/icone-32.png",
+    "48": "icons/icone-48.png",
+    "128": "icons/icone-128.png"
+  },
+  "action": {
+    "default_title": "Préremplir un formulaire OPCO",
+    "default_popup": "popup.html",
+    "default_icon": {
+      "16": "icons/icone-16.png",
+      "32": "icons/icone-32.png",
+      "48": "icons/icone-48.png",
+      "128": "icons/icone-128.png"
+    }
+  },
+  "options_ui": {
+    "page": "options.html",
+    "open_in_tab": true
+  },
+  "permissions": ["activeTab", "scripting", "storage"],
+  "host_permissions": [
+    "https://myatlas.opco-atlas.fr/*",
+    "https://sso.opcomobilites.fr/*",
+    "https://auth.lopcommerce.com/*",
+    "https://auth0.lopcommerce.com/*",
+    "https://moncompte.ocapiat.fr/*",
+    "https://portail.opco2i.fr/*",
+    "https://id.opcoep.fr/*",
+    "https://pef-erp.vercel.app/*"
+  ]
+}

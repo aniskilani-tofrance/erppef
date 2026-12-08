@@ -1,0 +1,409 @@
+{
+  "_note": "Structure réelle des formulaires publics, relevée à l'écran le 2 décembre 2026. Rien n'a été saisi ni soumis. Tout ce qui n'est pas ici est NON VU : ne pas inventer de sélecteur.",
+  "atlas": {
+    "url": "https://myatlas.opco-atlas.fr/creer-mon-compte",
+    "hote": "myatlas.opco-atlas.fr",
+    "captcha": false,
+    "texte": "Créer mon compte myAtlas. Besoin d'une pièce d'identité et d'une webcam ou d'un smartphone pour la reconnaissance faciale. Formulaire en plusieurs étapes (bouton « Étape suivante »).",
+    "champs": [
+      {
+        "selecteur": "#civilite-1",
+        "type": "radio",
+        "nom": "civilite",
+        "libelle": "M."
+      },
+      {
+        "selecteur": "#civilite-2",
+        "type": "radio",
+        "nom": "civilite",
+        "libelle": "Mme"
+      },
+      {
+        "selecteur": "#nom",
+        "type": "text",
+        "libelle": "Nom *"
+      },
+      {
+        "selecteur": "#prenom",
+        "type": "text",
+        "libelle": "Prénom *"
+      },
+      {
+        "selecteur": "#email",
+        "type": "email",
+        "libelle": "E-mail *"
+      },
+      {
+        "selecteur": "#telephone",
+        "type": "text",
+        "libelle": "Téléphone *",
+        "format": "06 12 34 56 78"
+      },
+      {
+        "selecteur": "#motDePasse",
+        "type": "password",
+        "libelle": "Mot de passe *",
+        "regles": "8 caractères minimum, minuscule, majuscule, chiffre, caractère spécial",
+        "HUMAIN": true
+      },
+      {
+        "selecteur": "#emailFrequency-Quotidien",
+        "type": "radio",
+        "nom": "emailFrequency",
+        "libelle": "Quotidienne"
+      },
+      {
+        "selecteur": "#emailFrequency-Hebdomadaire",
+        "type": "radio",
+        "nom": "emailFrequency",
+        "libelle": "Hebdomadaire"
+      },
+      {
+        "selecteur": "#emailFrequency-Mensuel",
+        "type": "radio",
+        "nom": "emailFrequency",
+        "libelle": "Mensuelle"
+      },
+      {
+        "selecteur": "#emailFrequency-Jamais",
+        "type": "radio",
+        "nom": "emailFrequency",
+        "libelle": "Jamais"
+      },
+      {
+        "selecteur": "#confirmeRgpd",
+        "type": "checkbox",
+        "libelle": "J'accepte les conditions générales d'utilisation des services en ligne *",
+        "HUMAIN": true
+      }
+    ],
+    "soumission": {
+      "selecteur": "button[type=submit]",
+      "libelle": "Étape suivante",
+      "HUMAIN": true
+    },
+    "suite_non_vue": "Vérification d'identité (pièce + reconnaissance faciale), puis après connexion bouton « Attacher un Prestataire » et saisie du SIREN."
+  },
+  "mobilites": {
+    "url": "https://sso.opcomobilites.fr/sign-up",
+    "hote": "sso.opcomobilites.fr",
+    "captcha": false,
+    "texte": "Création de votre compte. Adresse email nominative obligatoire, les adresses génériques ne sont pas acceptées.",
+    "champs": [
+      {
+        "selecteur": "#account_firstName",
+        "type": "text",
+        "libelle": "Prénom"
+      },
+      {
+        "selecteur": "#account_lastName",
+        "type": "text",
+        "libelle": "Nom"
+      },
+      {
+        "selecteur": "#account_email_first",
+        "type": "email",
+        "libelle": "Email"
+      },
+      {
+        "selecteur": "#account_email_second",
+        "type": "email",
+        "libelle": "Confirmation de l'email"
+      },
+      {
+        "selecteur": "#account_password_first",
+        "type": "password",
+        "libelle": "Mot de passe",
+        "HUMAIN": true
+      },
+      {
+        "selecteur": "#account_password_second",
+        "type": "password",
+        "libelle": "Confirmation du mot de passe",
+        "HUMAIN": true
+      }
+    ],
+    "soumission": {
+      "selecteur": "button[type=submit]",
+      "libelle": "Inscription",
+      "HUMAIN": true
+    },
+    "suite_non_vue": "Formulaire de demande d'inscription avec le profil « Organisme de formation », réponse sous 48 h (guide 2022, non confirmé)."
+  },
+  "opcommerce": {
+    "url": "https://auth.lopcommerce.com/auth0/signup",
+    "note_url": "Redirige vers https://auth0.lopcommerce.com/u/signup/identifier?state=... (jeton de session, ne pas coder l'URL finale en dur).",
+    "hotes": [
+      "auth.lopcommerce.com",
+      "auth0.lopcommerce.com"
+    ],
+    "captcha": false,
+    "texte": "Créer votre compte : renseignez votre adresse e-mail. Parcours renforcé contre la fraude, avec étapes de vérification d'identité supplémentaires.",
+    "champs": [
+      {
+        "selecteur": "#email",
+        "type": "text",
+        "libelle": "Adresse e-mail *"
+      },
+      {
+        "selecteur": "#wse-email-confirm",
+        "type": "email",
+        "libelle": "Confirmer votre adresse e-mail *"
+      }
+    ],
+    "soumission": {
+      "selecteur": "button[type=submit][name=action]",
+      "libelle": "Continuer",
+      "HUMAIN": true
+    },
+    "guide_pdf": "https://ressources.lopcommerce.com/auth/guides_auth0/mode_emploi_creation_compte_WSP_v4.pdf",
+    "regles_connexion": "Mot de passe 13 caractères minimum ; code à 6 chiffres envoyé par e-mail ; adresse nominative recommandée.",
+    "suite_non_vue": "Étapes après l'e-mail (mot de passe, vérification), puis rattachement des SIRET par un conseiller."
+  },
+  "opco2i": {
+    "url": "https://portail.opco2i.fr/",
+    "hote": "portail.opco2i.fr",
+    "captcha": true,
+    "texte": "Page de connexion. Bouton « Je crée mon compte » (button, sans id) qui ouvre une fenêtre « Demande de création de compte — Petite vérification rapide » avec reCAPTCHA et bouton « Poursuivre » désactivé tant que le CAPTCHA n'est pas passé.",
+    "champs": [],
+    "declencheur": {
+      "role": "button",
+      "nom": "Je crée mon compte"
+    },
+    "suite_non_vue": "Tout le formulaire après le CAPTCHA. Guide 2023 : demande de création de la société, validation manuelle du premier compte administrateur.",
+    "aide": "https://opco2i-projets.atlassian.net/servicedesk/customer/portals"
+  },
+  "ocapiat": {
+    "url": "https://moncompte.ocapiat.fr/appspublic/FormulaireContact/DemandeContact",
+    "page_parente": "https://www.ocapiat.fr/nous-contacter/",
+    "hote": "moncompte.ocapiat.fr",
+    "captcha": true,
+    "texte": "Formulaire de contact public, sans compte. La demande est dirigée automatiquement vers le bon interlocuteur.",
+    "champs": [
+      {
+        "selecteur": "#Situation",
+        "type": "select",
+        "libelle": "Vous représentez ou vous êtes *",
+        "valeur_a_choisir": "Un organisme de formation (y compris CFA) ou de conseil"
+      },
+      {
+        "selecteur": "#DetailSituation",
+        "type": "text",
+        "libelle": "Précisez votre situation *",
+        "note": "peut n'apparaître que pour certains choix"
+      },
+      {
+        "selecteur": "#Siret",
+        "type": "text",
+        "libelle": "SIRET"
+      },
+      {
+        "selecteur": "#Departement",
+        "type": "select",
+        "libelle": "Département *",
+        "format_options": "« 93 - Seine-Saint-Denis » (numéro, espace, tiret, espace, nom) ; choisir par préfixe du numéro"
+      },
+      {
+        "selecteur": "#Nom",
+        "type": "text",
+        "libelle": "Nom *"
+      },
+      {
+        "selecteur": "#Prenom",
+        "type": "text",
+        "libelle": "Prénom *"
+      },
+      {
+        "selecteur": "#Email",
+        "type": "text",
+        "libelle": "Email *"
+      },
+      {
+        "selecteur": "#Telephone",
+        "type": "text",
+        "libelle": "Téléphone *"
+      },
+      {
+        "selecteur": "#Interrogation",
+        "type": "select",
+        "libelle": "Objet de votre message *",
+        "options": [
+          "Gérer une formation ou un contrat en alternance",
+          "Se renseigner sur vos contributions ou votre adhésion à OCAPIAT",
+          "Signaler un problème de connexion à vos services en ligne ou une difficulté technique",
+          "Accessibilité numérique (RGAA) : aide à la navigation pour les personnes en situation de handicap",
+          "Donner un avis ou faire un commentaire",
+          "Autre demande"
+        ],
+        "valeur_a_choisir": "Autre demande"
+      },
+      {
+        "selecteur": "#Message",
+        "type": "textarea",
+        "libelle": "Message *"
+      },
+      {
+        "selecteur": "#Connaissance",
+        "type": "select",
+        "libelle": "Comment avez-vous connu OCAPIAT ?",
+        "facultatif": true
+      },
+      {
+        "selecteur": "#Validation",
+        "type": "checkbox",
+        "libelle": "En soumettant ce formulaire, j'accepte que les informations…",
+        "HUMAIN": true
+      }
+    ],
+    "soumission": {
+      "selecteur": "#buttonControle",
+      "HUMAIN": true
+    },
+    "telephone": "09 70 84 51 18"
+  },
+  "akto": {
+    "url": "https://monespace.akto.fr",
+    "note": "Compte déjà créé par l'utilisateur. Inscription hébergée par Microsoft (aktoext.ciamlogin.com), formulaire non lu. Parcours confirmé par l'utilisateur : compte, rattachement de la structure, code reçu par courrier postal au siège.",
+    "contact_formulaire": "https://www.akto.fr/nous-contacter/organismes-de-formation/",
+    "telephone": "01 88 13 10 00"
+  },
+  "constructys": {
+    "portail": "https://ogestion.constructys.fr/login",
+    "contact_idf": {
+      "email": "iledefrance@constructys.fr",
+      "telephone": "01 42 27 49 49",
+      "source": "https://www.constructys.fr/constructys-ile-de-france/contacts/"
+    },
+    "note": "Procédure de première création non publiée. Le contact dépend de la région du siège : seule l'Île-de-France a été relevée."
+  },
+  "opcoep": {
+    "url": "https://id.opcoep.fr/auth/realms/audience-externe/protocol/openid-connect/registrations?client_id=msel-of&response_type=code&scope=openid&redirect_uri=https%3A%2F%2Fmesservicesenligne-of.opcoep.fr%2Fmon-tableau-de-bord",
+    "note_url": "Lien direct vers la page « Création du compte », vérifié le 5 décembre 2026. On y arrive aussi depuis https://messervicesenligne-of.opcoep.fr, bouton « Connexion / Inscription », puis lien « Pas encore de compte ? Inscrivez-vous ! ».",
+    "hote": "id.opcoep.fr",
+    "captcha": false,
+    "texte": "Formulaire « Création du compte » progressif : à l'ouverture, seul le champ SIRET est visible, avec le bouton « Valider » (type submit). Les autres champs existent dans la page mais sont masqués ; ils s'affichent après « Valider ». La ligne « Référence Opco EP » est accompagnée de : « Vous n'êtes plus en possession de votre référence Opco EP ? Cliquez ici pour la recevoir par email. » Assistance affichée : 09 70 838 837.",
+    "champs": [
+      {
+        "selecteur": "[id=\"user.attributes.siret\"]",
+        "type": "text",
+        "libelle": "Siret *"
+      },
+      {
+        "selecteur": "#email",
+        "type": "text",
+        "libelle": "Saisir votre adresse email professionnelle *",
+        "masque": true
+      },
+      {
+        "selecteur": "#emailConfirm",
+        "type": "text",
+        "libelle": "Confirmation de votre adresse email professionnelle *",
+        "masque": true
+      },
+      {
+        "selecteur": "#opcoRef",
+        "type": "text",
+        "libelle": "Référence Opco EP *",
+        "masque": true
+      },
+      {
+        "selecteur": "#numeroDeclarationActivite",
+        "type": "text",
+        "libelle": "N° de déclaration d'activité *",
+        "masque": true
+      },
+      {
+        "selecteur": "#password",
+        "type": "password",
+        "libelle": "Saisir le mot de passe *",
+        "masque": true,
+        "HUMAIN": true
+      },
+      {
+        "selecteur": "#password-confirm",
+        "type": "password",
+        "libelle": "Confirmation du mot de passe *",
+        "masque": true,
+        "HUMAIN": true
+      },
+      {
+        "selecteur": "#firstName",
+        "type": "text",
+        "libelle": "Prénom *",
+        "masque": true
+      },
+      {
+        "selecteur": "#lastName",
+        "type": "text",
+        "libelle": "Nom *",
+        "masque": true
+      },
+      {
+        "selecteur": "[id=\"user.attributes.birthdate\"]",
+        "type": "date",
+        "libelle": "Date de naissance *",
+        "masque": true
+      },
+      {
+        "selecteur": "[id=\"user.attributes.phoneNumber\"]",
+        "type": "tel",
+        "libelle": "N° de téléphone professionnel *",
+        "masque": true
+      },
+      {
+        "selecteur": "#terms",
+        "type": "checkbox",
+        "libelle": "J'accepte les Conditions Générales d'Utilisation du portail OF",
+        "masque": true,
+        "HUMAIN": true
+      },
+      {
+        "selecteur": "#cggc",
+        "type": "checkbox",
+        "libelle": "J'accepte les Conditions Générales de Gestion et de Contrôle",
+        "masque": true,
+        "HUMAIN": true
+      },
+      {
+        "selecteur": "#privacies",
+        "type": "checkbox",
+        "libelle": "J'accepte la Politique de confidentialité",
+        "masque": true,
+        "HUMAIN": true
+      }
+    ],
+    "soumission": {
+      "selecteur": "input[type=submit]",
+      "libelle": "Valider",
+      "HUMAIN": true
+    },
+    "suite_non_vue": "Tout ce qui suit le premier « Valider » : quels champs s'affichent réellement pour un SIRET inconnu d'OPCO EP, si la « Référence Opco EP » est alors exigée, et s'il y a une validation par OPCO EP après la création du compte.",
+    "portail": "https://messervicesenligne-of.opcoep.fr",
+    "etat_2026_12_02": "503. La page Nous contacter annonce : « À la suite d'un incident de cybersécurité », réouverture de Mes Services en Ligne (Entreprises et Organismes de Formation) le 4 décembre 2026.",
+    "etat_2026_12_05": "Portail rouvert : https://messervicesenligne-of.opcoep.fr répond et propose « Connexion / Inscription ». La page Nous contacter affiche toujours le calendrier de réouverture.",
+    "contact": {
+      "telephone": "09 70 838 837",
+      "horaires": "du lundi au vendredi de 6h à 23h",
+      "page": "https://www.opcoep.fr/nous-contacter"
+    },
+    "note": "Pas de formulaire de contact libre sur la page Nous contacter : téléphone, et recherche des coordonnées du conseiller par SIRET."
+  },
+  "afdas": {
+    "regle": "Référencement à condition d'être certifié Qualiopi et qu'un premier financement ait été accepté par l'Afdas. C'est le client de l'Afdas qui dépose la demande via MyA.",
+    "source": "https://www.afdas.com/faq/prestataire/referencer-mon-organisme-ou-mon-cfa.html"
+  },
+  "uniformation": {
+    "regle": "Aucune procédure de création de compte publiée pour un organisme de formation.",
+    "source": "https://www.uniformation.fr/partenaire-prestataire/etre-prestataire",
+    "telephone_non_confirme": "0969 32 22 76"
+  },
+  "sante": {
+    "regle": "Organisme de formation continue : pas de compte ; être Qualiopi et répondre aux marchés publics (achatpublic.com, BOAMP). La plateforme SIRET + e-mail + mot de passe est dédiée aux CFA.",
+    "plateforme_cfa": "https://plateformeof.opco-sante.fr",
+    "contact": {
+      "telephone": "04 13 68 00 15",
+      "email": "centrerelationclient@opco-sante.fr"
+    },
+    "source": "https://www.opco-sante.fr/prestataire/comment-l-opco-sante-vous-accompagne/"
+  }
+}

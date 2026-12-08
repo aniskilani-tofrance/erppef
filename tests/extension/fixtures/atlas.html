@@ -1,0 +1,52 @@
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <title>Fixture de test : Créer mon compte myAtlas</title>
+</head>
+<body>
+  <!-- Fixture locale. Reproduit les champs relevés à l'écran le 2 décembre 2026 sur
+       https://myatlas.opco-atlas.fr/creer-mon-compte (voir reconnaissance.json, clé « atlas »).
+       Mêmes id, types et libellés. Le bloc CAPTCHA est factice (le formulaire réel n'en affiche pas). -->
+  <h1>Créer mon compte myAtlas</h1>
+  <p>Besoin d'une pièce d'identité et d'une webcam ou d'un smartphone pour la reconnaissance faciale.</p>
+  <form action="/soumission" method="post">
+    <fieldset>
+      <legend>Civilité</legend>
+      <input type="radio" id="civilite-1" name="civilite" value="1"> <label for="civilite-1">M.</label>
+      <input type="radio" id="civilite-2" name="civilite" value="2"> <label for="civilite-2">Mme</label>
+    </fieldset>
+    <p><label for="nom">Nom *</label> <input type="text" id="nom" name="nom"></p>
+    <p><label for="prenom">Prénom *</label> <input type="text" id="prenom" name="prenom"></p>
+    <p><label for="email">E-mail *</label> <input type="email" id="email" name="email"></p>
+    <p><label for="telephone">Téléphone *</label> <input type="text" id="telephone" name="telephone" placeholder="06 12 34 56 78"></p>
+    <p><label for="motDePasse">Mot de passe *</label> <input type="password" id="motDePasse" name="motDePasse">
+       <small>8 caractères minimum, minuscule, majuscule, chiffre, caractère spécial</small></p>
+    <fieldset>
+      <legend>Fréquence des e-mails</legend>
+      <input type="radio" id="emailFrequency-Quotidien" name="emailFrequency" value="Quotidien"> <label for="emailFrequency-Quotidien">Quotidienne</label>
+      <input type="radio" id="emailFrequency-Hebdomadaire" name="emailFrequency" value="Hebdomadaire"> <label for="emailFrequency-Hebdomadaire">Hebdomadaire</label>
+      <input type="radio" id="emailFrequency-Mensuel" name="emailFrequency" value="Mensuel"> <label for="emailFrequency-Mensuel">Mensuelle</label>
+      <input type="radio" id="emailFrequency-Jamais" name="emailFrequency" value="Jamais"> <label for="emailFrequency-Jamais">Jamais</label>
+    </fieldset>
+    <p><input type="checkbox" id="confirmeRgpd" name="confirmeRgpd">
+       <label for="confirmeRgpd">J'accepte les conditions générales d'utilisation des services en ligne *</label></p>
+    <!-- Faux bloc CAPTCHA, ajouté pour les tests : personne ne doit y toucher. -->
+    <div class="g-recaptcha" data-sitekey="cle-factice-de-test">
+      <label><input type="checkbox" id="faux-captcha-case"> Je ne suis pas un robot (faux CAPTCHA de test)</label>
+      <input type="text" id="faux-captcha-reponse" aria-label="Réponse au faux CAPTCHA">
+    </div>
+    <p><button type="submit">Étape suivante</button></p>
+  </form>
+  <script>
+    // Témoins de test : toute soumission et tout clic sont comptés.
+    window.__soumissions = 0;
+    window.__clics = [];
+    document.addEventListener("submit", function () { window.__soumissions += 1; }, true);
+    document.addEventListener("click", function (e) {
+      var c = e.target;
+      window.__clics.push(String(c.tagName || "").toLowerCase() + (c.id ? "#" + c.id : "") + (c.getAttribute && c.getAttribute("type") ? "[" + c.getAttribute("type") + "]" : ""));
+    }, true);
+  </script>
+</body>
+</html>

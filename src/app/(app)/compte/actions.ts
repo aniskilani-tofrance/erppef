@@ -10,7 +10,8 @@ export type MyCalendarsResult = { ok: true; email: string; calendars: OrgCalenda
 // compte connecté. Un agenda partagé n'apparaît pas tout seul dans Google Agenda (et
 // Google n'envoie pas toujours l'email de partage) : le lien « cid » l'y ajoute.
 export async function listMyGoogleCalendars(): Promise<MyCalendarsResult> {
-  const { orgId } = await requireSession();
+  const { orgId, orgKind } = await requireSession();
+  if (orgKind !== "interne") return { ok: false, error: "Agendas Google réservés aux équipes de l'ERP." };
   if (!gcalConfigured()) return { ok: false, error: "Agendas Google non configurés sur l'ERP." };
   const supabase = await createClient();
   const { data: { user } } = await supabase.auth.getUser();

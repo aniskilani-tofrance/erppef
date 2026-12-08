@@ -1,0 +1,36 @@
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <title>Fixture de test : page qui change d'hôte</title>
+</head>
+<body>
+  <!-- Fixture locale, entièrement factice. Dès que le premier champ reçoit une valeur, la page part vers un autre hôte
+       (localhost au lieu de 127.0.0.1) qui présente les mêmes champs. Rien ne doit être rempli sur la page d'arrivée. -->
+  <h1>Page qui change d'hôte</h1>
+  <form action="/soumission" method="post">
+    <p><label for="premier">Premier</label> <input type="text" id="premier" name="premier"></p>
+    <p><label for="deuxieme">Deuxième</label> <input type="text" id="deuxieme" name="deuxieme"></p>
+    <p><label for="troisieme">Troisième</label> <input type="text" id="troisieme" name="troisieme"></p>
+    <p><label for="quatrieme">Quatrième</label> <input type="text" id="quatrieme" name="quatrieme"></p>
+    <p><button type="submit">Envoyer</button></p>
+  </form>
+  <script>
+    // Témoins de test : toute soumission et tout clic sont comptés.
+    window.__soumissions = 0;
+    window.__clics = [];
+    document.addEventListener("submit", function () { window.__soumissions += 1; }, true);
+    document.addEventListener("click", function (e) {
+      var c = e.target;
+      window.__clics.push(String(c.tagName || "").toLowerCase() + (c.id ? "#" + c.id : "") + (c.getAttribute && c.getAttribute("type") ? "[" + c.getAttribute("type") + "]" : ""));
+    }, true);
+  </script>
+  <script>
+    if (window.location.search.indexOf("arrivee") === -1) {
+      document.getElementById("premier").addEventListener("input", function () {
+        window.location.href = "http://localhost:" + window.location.port + "/redirection.html?arrivee=1";
+      });
+    }
+  </script>
+</body>
+</html>

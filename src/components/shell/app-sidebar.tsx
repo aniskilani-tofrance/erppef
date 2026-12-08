@@ -24,6 +24,7 @@ import {
   Wallet,
   Menu,
   PhoneOutgoing,
+  Landmark,
 } from "lucide-react";
 import { useState } from "react";
 import { cn } from "@/lib/utils";
@@ -32,6 +33,7 @@ import { createClient } from "@/lib/supabase/client";
 import { GlobalSearch } from "@/components/shell/global-search";
 import type { AppRole } from "@/lib/auth";
 import { moduleOfPath, type ModuleKey } from "@/lib/modules";
+import type { OrgKind } from "@/lib/org-kind";
 
 const NAV = [
   { href: "/dashboard", label: "Dashboard", icon: LayoutDashboard, roles: ["admin", "coordinator", "trainer", "viewer", "setter", "stagiaire"] },
@@ -44,6 +46,7 @@ const NAV = [
   { href: "/qualite", label: "Qualité", icon: BadgeCheck, roles: ["admin", "coordinator"] },
   { href: "/rapports", label: "Rapports", icon: FileBarChart, roles: ["admin", "coordinator"] },
   { href: "/financements", label: "Financements", icon: HandCoins, roles: ["admin", "coordinator"] },
+  { href: "/opco", label: "OPCO", icon: Landmark, roles: ["admin", "coordinator"] },
   { href: "/leads", label: "Leads resto", icon: UtensilsCrossed, roles: ["admin", "coordinator", "setter"] },
   { href: "/prospection", label: "Prospection", icon: PhoneOutgoing, roles: ["admin", "coordinator", "setter"] },
   { href: "/candidats-poei", label: "Candidats POEI", icon: BriefcaseBusiness, roles: ["admin", "coordinator", "setter"] },
@@ -53,7 +56,19 @@ const NAV = [
   { href: "/parametres", label: "Paramètres", icon: Settings, roles: ["admin"] },
 ] as const;
 
-export function AppSidebar({ role, orgName, deniedModules = [] }: { role: AppRole; orgName: string; deniedModules?: ModuleKey[] }) {
+export function AppSidebar({
+  role,
+  orgName,
+  deniedModules = [],
+  orgKind = "interne",
+}: {
+  role: AppRole;
+  orgName: string;
+  deniedModules?: ModuleKey[];
+  orgKind?: OrgKind;
+}) {
+  // Organisme client du module OPCO : le module seul, sans recherche, aide ni formation internes.
+  const client = orgKind !== "interne";
   const pathname = usePathname();
   const router = useRouter();
   const [open, setOpen] = useState(false);
@@ -66,6 +81,7 @@ export function AppSidebar({ role, orgName, deniedModules = [] }: { role: AppRol
 
   // Le rôle d'abord, puis les modules retirés à cette personne (Paramètres → Utilisateurs).
   const items = NAV.filter((item) => {
+    if (client) return item.href === "/opco";
     if (!(item.roles as readonly string[]).includes(role)) return false;
     const moduleKey = moduleOfPath(item.href);
     return !moduleKey || !deniedModules.includes(moduleKey);
@@ -73,12 +89,14 @@ export function AppSidebar({ role, orgName, deniedModules = [] }: { role: AppRol
 
   const footer = (
     <div className="space-y-1 border-t p-3">
-      <Button asChild variant="ghost" size="sm" className="w-full justify-start gap-2">
-        <Link href="/aide" onClick={() => setOpen(false)}>
-          <CircleHelp className="h-4 w-4" />
-          Aide
-        </Link>
-      </Button>
+      {!client && (
+        <Button asChild variant="ghost" size="sm" className="w-full justify-start gap-2">
+          <Link href="/aide" onClick={() => setOpen(false)}>
+            <CircleHelp className="h-4 w-4" />
+            Aide
+          </Link>
+        </Button>
+      )}
       <Button asChild variant="ghost" size="sm" className="w-full justify-start gap-2">
         <Link href="/compte" onClick={() => setOpen(false)}>
           <CircleUser className="h-4 w-4" />
@@ -94,7 +112,7 @@ export function AppSidebar({ role, orgName, deniedModules = [] }: { role: AppRol
 
   const nav = (
     <nav className="flex flex-1 flex-col gap-1 p-3">
-      {(role === "admin" || role === "coordinator") && <GlobalSearch />}
+      {!client && (role === "admin" || role === "coordinator") && <GlobalSearch />}
       {items.map((item) => {
         // Préfixe + « / » : « /financements » ne doit pas allumer « /finance ».
         const active = pathname === item.href || pathname.startsWith(`${item.href}/`);
@@ -141,8 +159,20 @@ export function AppSidebar({ role, orgName, deniedModules = [] }: { role: AppRol
       {/* Desktop */}
       <aside className="sticky top-0 hidden h-screen w-56 flex-col border-r bg-background md:flex print:!hidden">
         <div className="flex items-center gap-3 border-b p-4">
-          {/* eslint-disable-next-line @next/next/no-img-element -- asset statique */}
-          <img src="/logo-pef.png" alt="ParlerEmploi Formation" className="h-10 w-auto" />
+          {client ? (
+            // Organisme client : pas la marque de Parleremploi, l'initiale de son organisation.
+            <div
+              aria-hidden
+              className="flex h-10 w-10 shrink-0 items-center justify-center rounded-md bg-primary text-lg font-semibold text-primary-foreground"
+            >
+              {orgName.trim().charAt(0).toUpperCase() || "O"}
+            </div>
+          ) : (
+            <>
+              {/* eslint-disable-next-line @next/next/no-img-element -- asset statique */}
+              <img src="/logo-pef.png" alt="ParlerEmploi Formation" className="h-10 w-auto" />
+            </>
+          )}
           <div className="min-w-0">
             <p className="truncate text-sm font-semibold">{orgName}</p>
             <p className="text-xs capitalize text-muted-foreground">{roleLabel(role)}</p>

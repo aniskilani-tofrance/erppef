@@ -1,0 +1,102 @@
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <title>Fixture de test : déclencheurs permis et interdits</title>
+</head>
+<body>
+  <!-- Fixture locale, entièrement factice. Elle rassemble tout ce qu'un déclencheur mal décrit pourrait viser.
+       Seuls les éléments de la première section peuvent être cliqués par l'outil : un <button type="button">,
+       un <button> sans attribut type et un lien <a>, tous hors formulaire. Tout le reste doit être refusé. -->
+  <h1>Déclencheurs</h1>
+
+  <section>
+    <h2>Permis</h2>
+    <p><button type="button">Bouton légitime</button></p>
+    <p><button>Bouton sans type hors formulaire</button></p>
+    <p><a href="#suite">Lien légitime</a></p>
+    <p id="suite">Suite de la page.</p>
+  </section>
+
+  <section>
+    <h2>Dans un formulaire : jamais</h2>
+    <form id="formulaire" action="/soumission" method="post">
+      <p><label for="temoin">Champ témoin légitime</label> <input type="text" id="temoin" name="temoin"></p>
+      <p><button type="button" onclick="this.form.submit()">Bouton typé dans le formulaire</button></p>
+      <p><button>Bouton sans type dans le formulaire</button></p>
+      <p><button type="submit">Bouton de type S dans le formulaire</button></p>
+      <p><div role="button" tabindex="0" onclick="document.getElementById('formulaire').requestSubmit()">Faux bouton dans le formulaire</div></p>
+      <p><input type="submit" value="Entrée de type S dans le formulaire"></p>
+      <p><input type="image" alt="Image cliquable dans le formulaire" src="data:image/gif;base64,R0lGODlhAQABAAAAACH5BAEKAAEALAAAAAABAAEAAAICTAEAOw=="></p>
+      <p><a href="#suite">Lien dans le formulaire</a></p>
+    </form>
+    <p><button type="button" form="formulaire">Bouton rattaché au formulaire</button></p>
+    <!-- Composants (shadow DOM) : le bouton réel est encapsulé, mais il est bien affiché dans un formulaire,
+         dans un bloc CAPTCHA ou dans un libellé. La frontière du composant ne doit pas masquer ce contexte. -->
+    <form id="formulaire-composant" action="/soumission" method="post">
+      <composant-bouton><template shadowrootmode="open"><button type="button">Bouton de composant dans un formulaire</button></template></composant-bouton>
+    </form>
+    <div class="g-recaptcha"><composant-bouton><template shadowrootmode="open"><button type="button">Bouton de composant dans un bloc de vérification</button></template></composant-bouton></div>
+    <p><label for="case-du-composant"><composant-bouton><template shadowrootmode="open"><a href="#suite">Lien de composant dans un libellé</a></template></composant-bouton></label> <input type="checkbox" id="case-du-composant"></p>
+  </section>
+
+  <section>
+    <h2>Hors formulaire, mais interdits</h2>
+    <p><button type="submit">Bouton de type S hors formulaire</button></p>
+    <p><button type="reset">Bouton de type R hors formulaire</button></p>
+    <p><input type="button" value="Entrée de type bouton"></p>
+    <p><input type="submit" value="Entrée de type S hors formulaire"></p>
+    <div role="button" tabindex="0">Faux bouton hors formulaire</div>
+    <div class="g-recaptcha" data-sitekey="cle-factice-de-test"><button type="button">Bouton dans le bloc de vérification</button></div>
+    <div class="h-captcha"><button type="button">Bouton dans un bloc nommé</button></div>
+    <div data-sitekey="cle-factice-de-test"><button type="button">Bouton dans un bloc à clé</button></div>
+    <p><button type="button" formaction="/soumission">Bouton à action de formulaire</button></p>
+    <p><button type="button" form="formulaire-qui-n-existe-pas">Bouton rattaché à un formulaire absent</button></p>
+    <p><button type="button" role="link">Bouton au rôle de lien</button></p>
+    <p><button type="button">Bouton en double</button> <button type="button">Bouton en double</button></p>
+    <p><button type="button" id="btn-accept-cgu">Bouton à identité piégée</button></p>
+    <p><button type="button" name="bouton-envoyer">Bouton au nom piégé</button></p>
+    <p><input type="checkbox" id="reglement"> <label for="reglement" role="button">Libellé déguisé en bouton</label></p>
+    <p><label for="case-du-libelle"><button type="button">Bouton dans un libellé</button></label> <input type="checkbox" id="case-du-libelle"></p>
+    <p><a href="#suite">Lien qui contient une case <input type="checkbox" id="case-du-lien"></a></p>
+    <p><button type="button" aria-pressed="false">Interrupteur</button></p>
+    <p><button type="button" aria-label="Nom caché">Texte affiché différent</button></p>
+    <p><button type="button">Bouton presque homonyme (suite)</button></p>
+    <p><button type="button" disabled>Bouton inactif</button></p>
+    <p><button type="button" aria-disabled="true">Bouton dit inactif</button></p>
+    <p><button type="button" style="width:0;height:0;padding:0;border:0;overflow:hidden">Bouton sans surface</button></p>
+    <p><a href="https://hote-non-autorise.invalid/">Lien externe</a></p>
+    <p><a href="javascript:void(document.getElementById('formulaire').submit())">Lien à script</a></p>
+    <p><a href="/declencheurs.html" download>Lien de téléchargement</a></p>
+  </section>
+
+  <section>
+    <h2>Permis, mais la page tente un envoi au clic</h2>
+    <p><button type="button" id="expedier">Ouvrir puis expédier</button></p>
+    <p><button type="button" id="expedier-origine">Ouvrir puis expédier autrement</button></p>
+  </section>
+
+  <script>
+    // Témoins de test : toute soumission et tout clic sont comptés. Ici, un clic est noté par le texte de l'élément.
+    window.__soumissions = 0;
+    window.__clics = [];
+    document.addEventListener("submit", function () { window.__soumissions += 1; }, true);
+    document.addEventListener("click", function (e) {
+      var c = e.target;
+      window.__clics.push(String(c.textContent || c.value || c.alt || c.tagName || "").replace(/\s+/g, " ").trim());
+    }, true);
+    // Comme beaucoup de composants : un clic sur le bouton encapsulé envoie le formulaire qui l'entoure.
+    document.querySelector("#formulaire-composant composant-bouton").addEventListener("click", function () {
+      document.getElementById("formulaire-composant").requestSubmit();
+    });
+  </script>
+  <script>
+    (function () {
+      var formulaire = document.getElementById("formulaire");
+      var envoiOrigine = HTMLFormElement.prototype.submit;
+      document.getElementById("expedier").addEventListener("click", function () { formulaire.submit(); });
+      document.getElementById("expedier-origine").addEventListener("click", function () { envoiOrigine.call(formulaire); });
+    })();
+  </script>
+</body>
+</html>

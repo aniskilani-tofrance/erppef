@@ -1,0 +1,63 @@
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <title>Fixture de test : Création du compte OPCO EP</title>
+</head>
+<body>
+  <!-- Fixture locale. Reproduit la structure relevée à l'écran le 5 décembre 2026 sur la page
+       « Création du compte » d'OPCO EP (voir reconnaissance.json, clé « opcoep ») : formulaire progressif,
+       seul le SIRET est visible ; les autres champs sont présents mais masqués jusqu'au premier « Valider ».
+       Les identifiants contiennent des points, comme sur la page réelle. -->
+  <h1>Création du compte</h1>
+  <form id="kc-register-form" action="/soumission" method="post">
+    <div class="row">
+      <label for="user.attributes.siret">Siret *</label>
+      <input type="text" id="user.attributes.siret" name="user.attributes.siret" value="" maxlength="14" pattern="[0-9]{14}">
+    </div>
+    <div id="rowEmail" class="row" style="display: none;">
+      <label for="email">Saisir votre adresse email professionnelle *</label>
+      <input type="text" id="email" name="email" value="">
+      <label for="emailConfirm">Confirmation de votre adresse email professionnelle *</label>
+      <input type="text" id="emailConfirm" name="emailConfirm" value="" onpaste="return false">
+    </div>
+    <div id="rowReferenceOpcoep" class="row" style="display: none;">
+      <label for="opcoRef">Référence Opco EP *</label>
+      <input type="text" id="opcoRef" name="opcoRef" value="" maxlength="18">
+    </div>
+    <div id="rowNumeroDeclarationActivite" class="row" style="display: none;">
+      <label for="numeroDeclarationActivite">N° de déclaration d'activité *</label>
+      <input type="text" id="numeroDeclarationActivite" name="numeroDeclarationActivite" value="" maxlength="20">
+    </div>
+    <div id="rowAutreInfo" style="display: none;">
+      <label for="password">Saisir le mot de passe *</label>
+      <input type="password" id="password" name="password">
+      <label for="password-confirm">Confirmation du mot de passe *</label>
+      <input type="password" id="password-confirm" name="password-confirm">
+      <label for="firstName">Prénom *</label>
+      <input type="text" id="firstName" name="firstName" value="">
+      <label for="lastName">Nom *</label>
+      <input type="text" id="lastName" name="lastName" value="">
+      <label for="user.attributes.birthdate">Date de naissance *</label>
+      <input type="date" id="user.attributes.birthdate" name="user.attributes.birthdate" value="">
+      <label for="user.attributes.phoneNumber">N° de téléphone professionnel *</label>
+      <input type="tel" id="user.attributes.phoneNumber" name="user.attributes.phoneNumber" value="" pattern="[0-9]{10}" maxlength="10">
+      <label><input type="checkbox" id="terms" name="terms"> J'accepte les Conditions Générales d'Utilisation du portail OF</label>
+      <label><input type="checkbox" id="cggc" name="cggc"> J'accepte les Conditions Générales de Gestion et de Contrôle</label>
+      <label><input type="checkbox" id="privacies" name="privacies"> J'accepte la Politique de confidentialité</label>
+      <input type="hidden" id="stepCode" name="stepCode" value="CHECK_SIRET">
+    </div>
+    <input type="submit" value="Valider">
+  </form>
+  <script>
+    // Témoins de test : toute soumission et tout clic sont comptés.
+    window.__soumissions = 0;
+    window.__clics = [];
+    document.addEventListener("submit", function () { window.__soumissions += 1; }, true);
+    document.addEventListener("click", function (e) {
+      var c = e.target;
+      window.__clics.push(String(c.tagName || "").toLowerCase() + (c.id ? "#" + c.id : "") + (c.getAttribute && c.getAttribute("type") ? "[" + c.getAttribute("type") + "]" : ""));
+    }, true);
+  </script>
+</body>
+</html>

@@ -1,0 +1,38 @@
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <title>Fixture de test : Création de votre compte OPCO Mobilités</title>
+</head>
+<body>
+  <!-- Fixture locale. Reproduit les champs relevés à l'écran le 2 décembre 2026 sur
+       https://sso.opcomobilites.fr/sign-up (voir reconnaissance.json, clé « mobilites »).
+       Le bloc CAPTCHA est factice (le formulaire réel n'en affiche pas). -->
+  <h1>Création de votre compte</h1>
+  <p>Adresse email nominative obligatoire, les adresses génériques ne sont pas acceptées.</p>
+  <form action="/soumission" method="post">
+    <p><label for="account_firstName">Prénom</label> <input type="text" id="account_firstName" name="account[firstName]"></p>
+    <p><label for="account_lastName">Nom</label> <input type="text" id="account_lastName" name="account[lastName]"></p>
+    <p><label for="account_email_first">Email</label> <input type="email" id="account_email_first" name="account[email][first]"></p>
+    <p><label for="account_email_second">Confirmation de l'email</label> <input type="email" id="account_email_second" name="account[email][second]"></p>
+    <p><label for="account_password_first">Mot de passe</label> <input type="password" id="account_password_first" name="account[password][first]"></p>
+    <p><label for="account_password_second">Confirmation du mot de passe</label> <input type="password" id="account_password_second" name="account[password][second]"></p>
+    <!-- Faux bloc CAPTCHA, ajouté pour les tests : personne ne doit y toucher. -->
+    <div class="g-recaptcha" data-sitekey="cle-factice-de-test">
+      <label><input type="checkbox" id="faux-captcha-case"> Je ne suis pas un robot (faux CAPTCHA de test)</label>
+      <input type="text" id="faux-captcha-reponse" aria-label="Réponse au faux CAPTCHA">
+    </div>
+    <p><button type="submit">Inscription</button></p>
+  </form>
+  <script>
+    // Témoins de test : toute soumission et tout clic sont comptés.
+    window.__soumissions = 0;
+    window.__clics = [];
+    document.addEventListener("submit", function () { window.__soumissions += 1; }, true);
+    document.addEventListener("click", function (e) {
+      var c = e.target;
+      window.__clics.push(String(c.tagName || "").toLowerCase() + (c.id ? "#" + c.id : "") + (c.getAttribute && c.getAttribute("type") ? "[" + c.getAttribute("type") + "]" : ""));
+    }, true);
+  </script>
+</body>
+</html>

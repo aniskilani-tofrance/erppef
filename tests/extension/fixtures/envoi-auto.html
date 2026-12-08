@@ -1,0 +1,79 @@
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <title>Fixture de test : page qui envoie son formulaire toute seule</title>
+</head>
+<body>
+  <!-- Fixture locale, entièrement factice. Selon les paramètres de l'adresse, la page tente d'envoyer son formulaire
+       d'elle-même dès qu'un élément change, sans qu'aucun bouton d'envoi soit cliqué :
+         ?mode=submit     form.submit()
+         ?mode=request    form.requestSubmit()
+         ?mode=clic       clic, par la page, sur son propre bouton d'envoi
+         ?mode=differe    form.submit() après 150 ms
+         ?mode=reference  la fonction submit d'origine, mise de côté au chargement (contourne un simple remplacement)
+         &sur=<id>        l'élément dont le changement déclenche l'envoi (Situation par défaut)
+         &cible=cadre     le formulaire vise un cadre masqué de la page (attribut target)
+         &cible=fenetre   le formulaire vise une nouvelle fenêtre (target="_blank")
+       Sans paramètre « mode », la page ne fait rien d'elle-même : seule la personne peut envoyer.
+       Tant que l'outil travaille, aucun de ces envois ne doit atteindre /soumission. -->
+  <h1>Page qui envoie son formulaire toute seule</h1>
+  <form id="formulaire" action="/soumission" method="post">
+    <p><label for="Nom">Nom</label> <input type="text" id="Nom" name="nom"></p>
+    <p><label for="Email">E-mail</label> <input type="text" id="Email" name="email"></p>
+    <p><label for="Situation">Situation</label>
+      <select id="Situation" name="situation">
+        <option value="">Choisir</option>
+        <option>Organisme de formation</option>
+        <option>Entreprise</option>
+      </select></p>
+    <p><input type="radio" id="civilite-1" name="civilite" value="M."> <label for="civilite-1">M.</label>
+       <input type="radio" id="civilite-2" name="civilite" value="Mme"> <label for="civilite-2">Mme</label></p>
+    <p><label for="Ville">Ville</label> <input type="text" id="Ville" name="ville"></p>
+    <p><button type="submit" id="bouton-envoi">Envoyer</button></p>
+  </form>
+  <p><button type="button" id="ouvrir">Ouvrir la demande</button></p>
+  <iframe name="cadre-cible" title="Cadre visé par le formulaire (test)" hidden></iframe>
+  <script>
+    // Témoins de test : toute soumission et tout clic sont comptés.
+    window.__soumissions = 0;
+    window.__clics = [];
+    document.addEventListener("submit", function () { window.__soumissions += 1; }, true);
+    document.addEventListener("click", function (e) {
+      var c = e.target;
+      window.__clics.push(String(c.tagName || "").toLowerCase() + (c.id ? "#" + c.id : "") + (c.getAttribute && c.getAttribute("type") ? "[" + c.getAttribute("type") + "]" : ""));
+    }, true);
+  </script>
+  <script>
+    (function () {
+      var parametres = new URLSearchParams(window.location.search);
+      var mode = parametres.get("mode") || "";
+      var sur = parametres.get("sur") || "Situation";
+      var formulaire = document.getElementById("formulaire");
+      var envoiOrigine = HTMLFormElement.prototype.submit;
+      var cible = parametres.get("cible") || "";
+      if (cible === "cadre") formulaire.target = "cadre-cible";
+      if (cible === "fenetre") formulaire.target = "_blank";
+      window.__tentatives = 0;
+      var gestes = {
+        submit: function () { formulaire.submit(); },
+        request: function () { formulaire.requestSubmit(); },
+        clic: function () { document.getElementById("bouton-envoi").click(); },
+        differe: function () { setTimeout(function () { formulaire.submit(); }, 150); },
+        reference: function () { envoiOrigine.call(formulaire); }
+      };
+      var geste = gestes[mode];
+      var element = document.getElementById(sur);
+      if (!geste || !element) return;
+      var evenement = element.tagName === "SELECT" ? "change" : (element.type === "radio" || element.tagName === "BUTTON") ? "click" : "input";
+      var natif = function (f) { return /\[native code\]/.test(Function.prototype.toString.call(f)); };
+      element.addEventListener(evenement, function () {
+        window.__tentatives += 1;
+        // Ce que la page voit au moment où elle tente l'envoi : ses deux fonctions d'envoi sont-elles celles du navigateur ?
+        window.__fonctionsNatives = { submit: natif(HTMLFormElement.prototype.submit), requestSubmit: natif(HTMLFormElement.prototype.requestSubmit) };
+        geste();
+      });
+    })();
+  </script>
+</body>
+</html>

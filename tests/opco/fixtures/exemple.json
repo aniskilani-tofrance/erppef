@@ -1,0 +1,43 @@
+{
+  "id": "exemple",
+  "organisme": {
+    "denomination": "Exemple Formation",
+    "formeJuridique": "SAS",
+    "siren": "732829320",
+    "siret": "73282932000074",
+    "nda": "11755555575",
+    "naf": "85.59A",
+    "dateCreation": "2020-01-15",
+    "adresse": {
+      "ligne1": "10 rue de l'Exemple",
+      "codePostal": "75011",
+      "ville": "Paris",
+      "departement": "75",
+      "region": "Île-de-France"
+    },
+    "qualiopi": {
+      "certifie": true,
+      "categories": ["Actions de formation"],
+      "valableJusquau": "2028-06-30"
+    },
+    "activites": {
+      "formationContinue": true,
+      "apprentissage": false
+    }
+  },
+  "representantLegal": {
+    "civilite": "Mme",
+    "prenom": "Camille",
+    "nom": "Martin",
+    "fonction": "Présidente"
+  },
+  "contact": {
+    "civilite": "Mme",
+    "prenom": "Camille",
+    "nom": "Martin",
+    "fonction": "Présidente",
+    "email": "camille.martin@exemple-formation.test",
+    "telephone": "01 23 45 67 89"
+  },
+  "dejaFait": {}
+}

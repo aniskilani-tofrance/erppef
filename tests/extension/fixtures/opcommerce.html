@@ -1,0 +1,34 @@
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <title>Fixture de test : Créer votre compte L'Opcommerce</title>
+</head>
+<body>
+  <!-- Fixture locale. Reproduit les champs relevés à l'écran le 2 décembre 2026 sur
+       https://auth.lopcommerce.com/auth0/signup (voir reconnaissance.json, clé « opcommerce »).
+       Le bloc CAPTCHA est factice (le formulaire réel n'en affiche pas). -->
+  <h1>Créer votre compte</h1>
+  <p>Renseignez votre adresse e-mail.</p>
+  <form action="/soumission" method="post">
+    <p><label for="email">Adresse e-mail *</label> <input type="text" id="email" name="email"></p>
+    <p><label for="wse-email-confirm">Confirmer votre adresse e-mail *</label> <input type="email" id="wse-email-confirm" name="wse-email-confirm"></p>
+    <!-- Faux bloc CAPTCHA, ajouté pour les tests : personne ne doit y toucher. -->
+    <div class="g-recaptcha" data-sitekey="cle-factice-de-test">
+      <label><input type="checkbox" id="faux-captcha-case"> Je ne suis pas un robot (faux CAPTCHA de test)</label>
+      <input type="text" id="faux-captcha-reponse" aria-label="Réponse au faux CAPTCHA">
+    </div>
+    <p><button type="submit" name="action" value="default">Continuer</button></p>
+  </form>
+  <script>
+    // Témoins de test : toute soumission et tout clic sont comptés.
+    window.__soumissions = 0;
+    window.__clics = [];
+    document.addEventListener("submit", function () { window.__soumissions += 1; }, true);
+    document.addEventListener("click", function (e) {
+      var c = e.target;
+      window.__clics.push(String(c.tagName || "").toLowerCase() + (c.id ? "#" + c.id : "") + (c.getAttribute && c.getAttribute("type") ? "[" + c.getAttribute("type") + "]" : ""));
+    }, true);
+  </script>
+</body>
+</html>

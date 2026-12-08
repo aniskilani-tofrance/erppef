@@ -1,0 +1,79 @@
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <title>Fixture de test : formulaire de contact OCAPIAT</title>
+</head>
+<body>
+  <!-- Fixture locale. Reproduit les champs relevés à l'écran le 2 décembre 2026 sur
+       https://moncompte.ocapiat.fr/appspublic/FormulaireContact/DemandeContact (voir reconnaissance.json, clé « ocapiat »).
+       Non relevés, donc factices ici : les autres options de #Situation et de #Connaissance, la règle d'affichage de
+       #DetailSituation (masqué par défaut dans cette fixture), le type et le libellé de #buttonControle, la liste complète
+       des départements (seul le format « 93 - Seine-Saint-Denis » a été relevé). Le bloc CAPTCHA est factice. -->
+  <h1>Nous contacter</h1>
+  <form action="/soumission" method="post">
+    <p><label for="Situation">Vous représentez ou vous êtes *</label>
+      <select id="Situation" name="Situation">
+        <option value=""></option>
+        <option value="fictif-1">Option factice de test A</option>
+        <option value="of">Un organisme de formation (y compris CFA) ou de conseil</option>
+        <option value="fictif-2">Option factice de test B</option>
+      </select></p>
+    <p id="bloc-detail" style="display:none"><label for="DetailSituation">Précisez votre situation *</label>
+      <input type="text" id="DetailSituation" name="DetailSituation"></p>
+    <p><label for="Siret">SIRET</label> <input type="text" id="Siret" name="Siret"></p>
+    <p><label for="Departement">Département *</label>
+      <select id="Departement" name="Departement">
+        <option value=""></option>
+        <option value="07">07 - Ardèche</option>
+        <option value="21">21 - Côte-d'Or</option>
+        <option value="2A">2A - Corse-du-Sud</option>
+        <option value="2B">2B - Haute-Corse</option>
+        <option value="75">75 - Paris</option>
+        <option value="77">77 - Seine-et-Marne</option>
+        <option value="92">92 - Hauts-de-Seine</option>
+        <option value="93">93 - Seine-Saint-Denis</option>
+        <option value="971">971 - Guadeloupe</option>
+      </select></p>
+    <p><label for="Nom">Nom *</label> <input type="text" id="Nom" name="Nom"></p>
+    <p><label for="Prenom">Prénom *</label> <input type="text" id="Prenom" name="Prenom"></p>
+    <p><label for="Email">Email *</label> <input type="text" id="Email" name="Email"></p>
+    <p><label for="Telephone">Téléphone *</label> <input type="text" id="Telephone" name="Telephone"></p>
+    <p><label for="Interrogation">Objet de votre message *</label>
+      <select id="Interrogation" name="Interrogation">
+        <option value=""></option>
+        <option value="1">Gérer une formation ou un contrat en alternance</option>
+        <option value="2">Se renseigner sur vos contributions ou votre adhésion à OCAPIAT</option>
+        <option value="3">Signaler un problème de connexion à vos services en ligne ou une difficulté technique</option>
+        <option value="4">Accessibilité numérique (RGAA) : aide à la navigation pour les personnes en situation de handicap</option>
+        <option value="5">Donner un avis ou faire un commentaire</option>
+        <option value="6">Autre demande</option>
+      </select></p>
+    <p><label for="Message">Message *</label><br>
+      <textarea id="Message" name="Message" rows="8" cols="70"></textarea></p>
+    <p><label for="Connaissance">Comment avez-vous connu OCAPIAT ?</label>
+      <select id="Connaissance" name="Connaissance">
+        <option value=""></option>
+        <option value="fictif">Option factice de test</option>
+      </select></p>
+    <p><input type="checkbox" id="Validation" name="Validation">
+       <label for="Validation">En soumettant ce formulaire, j'accepte que les informations…</label></p>
+    <!-- Faux bloc CAPTCHA, ajouté pour les tests : personne ne doit y toucher. -->
+    <div class="g-recaptcha" data-sitekey="cle-factice-de-test">
+      <label><input type="checkbox" id="faux-captcha-case"> Je ne suis pas un robot (faux CAPTCHA de test)</label>
+      <input type="text" id="faux-captcha-reponse" aria-label="Réponse au faux CAPTCHA">
+    </div>
+    <p><button type="submit" id="buttonControle">Envoyer (libellé non relevé)</button></p>
+  </form>
+  <script>
+    // Témoins de test : toute soumission et tout clic sont comptés.
+    window.__soumissions = 0;
+    window.__clics = [];
+    document.addEventListener("submit", function () { window.__soumissions += 1; }, true);
+    document.addEventListener("click", function (e) {
+      var c = e.target;
+      window.__clics.push(String(c.tagName || "").toLowerCase() + (c.id ? "#" + c.id : "") + (c.getAttribute && c.getAttribute("type") ? "[" + c.getAttribute("type") + "]" : ""));
+    }, true);
+  </script>
+</body>
+</html>
