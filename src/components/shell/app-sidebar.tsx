@@ -25,8 +25,11 @@ import {
   Menu,
   PhoneOutgoing,
   Landmark,
+  ArrowLeftRight,
 } from "lucide-react";
-import { useState } from "react";
+import { useState, useTransition } from "react";
+import { toast } from "sonner";
+import { changerOrganisation } from "@/components/shell/organisation-actions";
 import { cn } from "@/lib/utils";
 import { Button } from "@/components/ui/button";
 import { createClient } from "@/lib/supabase/client";
@@ -59,24 +62,43 @@ const NAV = [
 export function AppSidebar({
   role,
   orgName,
+  logoPef = true,
   deniedModules = [],
   orgKind = "interne",
+  autresOrganisations = [],
 }: {
   role: AppRole;
   orgName: string;
+  logoPef?: boolean;
   deniedModules?: ModuleKey[];
   orgKind?: OrgKind;
+  autresOrganisations?: { id: string; nom: string }[];
 }) {
   // Organisme client du module OPCO : le module seul, sans recherche, aide ni formation internes.
   const client = orgKind !== "interne";
   const pathname = usePathname();
   const router = useRouter();
   const [open, setOpen] = useState(false);
+  const [changement, demarrerChangement] = useTransition();
 
   async function logout() {
     await createClient().auth.signOut();
     router.push("/login");
     router.refresh();
+  }
+
+  // Passer dans une autre de ses organisations : nouveau jeton, puis rechargement complet
+  // (aucune donnée de l'organisation précédente ne reste en cache dans la page).
+  function changerVers(id: string, nom: string) {
+    demarrerChangement(async () => {
+      const r = await changerOrganisation(id);
+      if (!r.ok) {
+        toast.error(r.error);
+        return;
+      }
+      toast.success(`Vous travaillez maintenant dans « ${nom} ».`);
+      window.location.assign("/");
+    });
   }
 
   // Le rôle d'abord, puis les modules retirés à cette personne (Paramètres → Utilisateurs).
@@ -89,6 +111,24 @@ export function AppSidebar({
 
   const footer = (
     <div className="space-y-1 border-t p-3">
+      {autresOrganisations.length > 0 && (
+        <div className="mb-2 space-y-1 border-b pb-2">
+          <p className="px-3 text-xs text-muted-foreground">Changer d&apos;organisation</p>
+          {autresOrganisations.map((o) => (
+            <Button
+              key={o.id}
+              variant="ghost"
+              size="sm"
+              className="h-auto w-full justify-start gap-2 whitespace-normal py-1.5 text-left"
+              disabled={changement}
+              onClick={() => changerVers(o.id, o.nom)}
+            >
+              <ArrowLeftRight className="h-4 w-4 shrink-0" />
+              {o.nom}
+            </Button>
+          ))}
+        </div>
+      )}
       {!client && (
         <Button asChild variant="ghost" size="sm" className="w-full justify-start gap-2">
           <Link href="/aide" onClick={() => setOpen(false)}>
@@ -111,7 +151,8 @@ export function AppSidebar({
   );
 
   const nav = (
-    <nav className="flex flex-1 flex-col gap-1 p-3">
+    // Défilante : sur un écran peu haut, le pied (organisations, compte, déconnexion) reste visible.
+    <nav className="flex min-h-0 flex-1 flex-col gap-1 overflow-y-auto p-3">
       {!client && (role === "admin" || role === "coordinator") && <GlobalSearch />}
       {items.map((item) => {
         // Préfixe + « / » : « /financements » ne doit pas allumer « /finance ».
@@ -159,8 +200,9 @@ export function AppSidebar({
       {/* Desktop */}
       <aside className="sticky top-0 hidden h-screen w-56 flex-col border-r bg-background md:flex print:!hidden">
         <div className="flex items-center gap-3 border-b p-4">
-          {client ? (
-            // Organisme client : pas la marque de Parleremploi, l'initiale de son organisation.
+          {client || !logoPef ? (
+            // Organisme client, ou autre structure que l'association (ex. la SASU) :
+            // pas le logo de l'association ParlerEmploi Formation, l'initiale de l'organisation.
             <div
               aria-hidden
               className="flex h-10 w-10 shrink-0 items-center justify-center rounded-md bg-primary text-lg font-semibold text-primary-foreground"

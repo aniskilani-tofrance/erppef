@@ -1,4 +1,4 @@
--- 0065 · Organismes clients du module OPCO : les accueillir sans rien leur ouvrir de l'ERP.
+-- 0066 · Organismes clients du module OPCO : les accueillir sans rien leur ouvrir de l'ERP.
 -- Spécification : docs/opco/CONTRAT.md et docs/opco/ouverture.md.
 --
 -- Principe : chaque organisme extérieur est une organisation à part entière
@@ -56,8 +56,8 @@ revoke execute on function private.org_kind() from public, anon;
 grant execute on function private.org_kind() to authenticated;
 
 -- ── 2. Jeton de session : type d'organisation, organisation choisie de façon stable ─────
--- Avant : « limit 1 » sans tri, donc une organisation au hasard pour qui en a plusieurs.
--- Désormais : une organisation interne d'abord, puis la plus ancienne adhésion.
+-- Ordre (repris de la migration 0065, organisation choisie) : la dernière organisation choisie,
+-- sinon une organisation interne d'abord, puis la plus ancienne adhésion.
 create or replace function public.custom_access_token_hook(event jsonb)
 returns jsonb
 language plpgsql
@@ -71,7 +71,7 @@ begin
   from public.memberships mb
   join public.organizations o on o.id = mb.org_id
   where mb.user_id = (event ->> 'user_id')::uuid
-  order by (o.kind = 'interne') desc, mb.created_at asc
+  order by mb.choisie_le desc nulls last, (o.kind = 'interne') desc, mb.created_at asc
   limit 1;
 
   claims := coalesce(event -> 'claims', '{}'::jsonb);

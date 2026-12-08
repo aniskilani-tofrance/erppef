@@ -19,7 +19,7 @@ describe("syntheseAvancement", () => {
   });
 });
 
-// Organismes clients du module OPCO (migration 0065) : seules les adresses du module répondent.
+// Organismes clients du module OPCO (migration 0066) : seules les adresses du module répondent.
 
 describe("clientPathAllowed", () => {
   it("ouvre le module OPCO, son API et la page Mon compte", () => {
@@ -81,11 +81,11 @@ describe("verrous branchés", () => {
     expect(fn.indexOf('ctx.orgKind !== "interne"')).toBeLessThan(fn.indexOf("allowed.includes"));
   });
 
-  it("la migration 0065 pose le verrou de la base et du stockage", () => {
-    const sql = lire("supabase/migrations/20261208000065_opco_clients.sql");
+  it("la migration 0066 pose le verrou de la base et du stockage", () => {
+    const sql = lire("supabase/migrations/20261208000066_opco_clients.sql");
     expect(sql).toContain("as restrictive for all to authenticated");
     expect(sql).toContain("storage_interne_seulement");
     expect(sql).toContain("organizations_kind_guard");
-    expect(sql).toMatch(/order by \(o\.kind = 'interne'\) desc, mb\.created_at asc/);
+    expect(sql).toMatch(/order by mb\.choisie_le desc nulls last, \(o\.kind = 'interne'\) desc, mb\.created_at asc/);
   });
 });

@@ -12,7 +12,7 @@ export type SessionContext = {
   orgId: string;
   role: AppRole;
   // « interne » pour Parleremploi ; « opco_client » pour un organisme client du module OPCO
-  // (migration 0065), qui n'a accès qu'à ce module.
+  // (migration 0066), qui n'a accès qu'à ce module.
   orgKind: OrgKind;
 };
 
@@ -35,7 +35,7 @@ export async function requireSession(): Promise<SessionContext> {
 
   if (!orgId || !role) redirect("/sans-organisation");
 
-  // Le jeton porte org_kind depuis la migration 0065. Sinon (jeton plus ancien), on relit la
+  // Le jeton porte org_kind depuis la migration 0066. Sinon (jeton plus ancien), on relit la
   // base ; si la colonne n'existe pas encore, toutes les organisations sont internes.
   let orgKind = orgKindFromClaim(claims?.org_kind);
   if (!orgKind) {

@@ -34,7 +34,7 @@ export async function creerOrganismeClient(raw: z.infer<typeof creationSchema>):
     return {
       ok: false,
       error: error?.message.includes("kind")
-        ? "La migration 0065 (organismes clients) n'est pas encore appliquée à la base."
+        ? "La migration 0066 (organismes clients) n'est pas encore appliquée à la base."
         : `Création impossible : ${error?.message ?? "erreur inconnue"}`,
     };
   }

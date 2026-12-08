@@ -77,6 +77,6 @@ Réponses JSON au format de l'ERP : `{ ok: true, ... }` ou `{ ok: false, erreur:
 
 ## Lot C (orchestrateur) : base, accès aux données, API, écrans
 
-- Migrations : `supabase/migrations/2026120800006{4,5}_*.sql`.
+- Migrations : `supabase/migrations/2026120800006{4,5,6}_*.sql`.
 - Accès aux données : `src/lib/opco/donnees.ts` (Supabase, côté serveur).
 - Routes : `src/app/(app)/opco/**`, `src/app/api/opco/**`, composants `src/components/opco/**`.

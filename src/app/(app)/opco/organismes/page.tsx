@@ -49,7 +49,7 @@ export default async function OrganismesPage() {
       {migrationManquante && (
         <Card className="border-amber-300 bg-amber-50 dark:border-amber-900 dark:bg-amber-950/40">
           <CardContent className="pt-6 text-sm">
-            La migration <strong>0065 · organismes clients</strong> n&apos;est pas encore appliquée à la base. Elle pose
+            La migration <strong>0066 · organismes clients</strong> n&apos;est pas encore appliquée à la base. Elle pose
             les verrous qui isolent un organisme client : à appliquer avant toute invitation.
           </CardContent>
         </Card>

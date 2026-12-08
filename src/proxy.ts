@@ -71,7 +71,7 @@ export async function proxy(request: NextRequest) {
     return NextResponse.redirect(url);
   }
 
-  // Organisme client du module OPCO (migration 0065) : seulement le module, toutes méthodes
+  // Organisme client du module OPCO (migration 0066) : seulement le module, toutes méthodes
   // confondues (une Server Action part en POST vers l'adresse de sa page). La base et
   // requireRole refusent aussi : ce filtre évite surtout d'afficher les pages de l'ERP.
   if (user && !isAuthRoute) {

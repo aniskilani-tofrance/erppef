@@ -11,14 +11,14 @@ Trois verrous indépendants l'enferment dans le module :
 
 | Verrou | Où | Effet |
 |---|---|---|
-| Base | migration `0065`, politiques `*_interne_seulement` et `storage_interne_seulement` | Aucune table de l'ERP portant un `org_id` (53 aujourd'hui), ni aucun fichier, n'est lisible ou modifiable par une organisation non interne, même par l'API Supabase directe. Le type est lu **en base** : un jeton ancien ou trafiqué ne trompe rien. |
+| Base | migration `0066`, politiques `*_interne_seulement` et `storage_interne_seulement` | Aucune table de l'ERP portant un `org_id` (53 aujourd'hui), ni aucun fichier, n'est lisible ou modifiable par une organisation non interne, même par l'API Supabase directe. Le type est lu **en base** : un jeton ancien ou trafiqué ne trompe rien. |
 | Proxy | `src/proxy.ts`, `src/lib/org-kind.ts` | Seules `/opco/*`, `/compte`, `/api/opco/*` répondent, pour **toutes** les méthodes (y compris les Server Actions). |
 | Application | `requireRole` (`src/lib/auth.ts`) | Toute action de l'ERP refuse une organisation non interne, avant même de regarder le rôle. Menu réduit au module, sans recherche, aide ni formation internes ; ni logo ni nouveautés de Parleremploi. |
 
-Autres garde-fous de la migration `0065` :
+Autres garde-fous de la migration `0066` :
 - un admin d'organisation ne peut pas changer le type de son organisation (déclencheur `organizations_kind_guard`) ;
 - le jeton de session choisit toujours la même organisation : une organisation interne d'abord, puis la plus ancienne adhésion (avant : `limit 1` sans tri) ;
-- `private.tables_sans_verrou_interne()` liste toute table à `org_id` qui n'aurait pas le verrou : **une nouvelle table de l'ERP doit recevoir la politique `<table>_interne_seulement`** (la recopier depuis la migration 0065), sinon cette fonction la signale.
+- `private.tables_sans_verrou_interne()` liste toute table à `org_id` qui n'aurait pas le verrou : **une nouvelle table de l'ERP doit recevoir la politique `<table>_interne_seulement`** (la recopier depuis la migration 0066), sinon cette fonction la signale.
 
 ## Vérification faite
 
@@ -39,7 +39,9 @@ Le script se trouve hors du dépôt. À intégrer aux tests si vous voulez le re
 ## Mise en service, dans l'ordre
 
 1. Appliquer `20261208000064_opco.sql`, puis vérifier que le `select` final ne renvoie que des `true`.
-2. Appliquer `20261208000065_opco_clients.sql`, puis vérifier le `select` final :
+   Appliquer aussi `20261208000065_organisation_active.sql` (choix de l'organisation pour qui en a
+   plusieurs, par exemple l'association et la SASU) : `select` final tout à `true`.
+2. Appliquer `20261208000066_opco_clients.sql`, puis vérifier le `select` final :
    - `organisations_clientes` vaut 0 ;
    - **`tables_sans_verrou` vaut 0**. Sinon, ne pas aller plus loin : une table à `org_id` sans RLS active est déjà lisible par toute personne connectée, il faut la corriger d'abord ;
    - `stockage_ok` vaut `true`.
@@ -60,8 +62,10 @@ Le script se trouve hors du dépôt. À intégrer aux tests si vous voulez le re
   `if (select private.org_kind()) is distinct from 'interne' then raise exception 'Accès refusé'; end if;`.
 - **E-mails d'invitation et page `/auth/bienvenue`** : mêmes modèles que l'ERP (marque Parleremploi). Pour les
   organismes clients, donner l'adresse `https://pef-erp.vercel.app/login?espace=opco`, qui est neutre.
-- **Une organisation par personne** : une même adresse ne peut pas être à la fois dans l'équipe interne et chez un
-  client. L'organisation interne l'emporte.
+- **Plusieurs organisations par personne** (migration `0065`) : une même adresse peut appartenir à plusieurs
+  organisations et passer de l'une à l'autre (« Changer d'organisation », en bas du menu). Sans choix, l'organisation
+  interne l'emporte, puis la plus ancienne adhésion. Inviter une adresse déjà inscrite lui ajoute simplement
+  l'adhésion (`src/lib/invitations.ts`).
 
 ## RGPD : projets de textes (à faire valider)
 
