@@ -1,25 +1,26 @@
 // Reprend dans le module OPCO le profil et l'avancement de l'outil en ligne de commande
 // « opco-parleremploi » (profils/<id>.json et etat/<id>.json).
 //
-//   node scripts/import-opco.mjs <profil.json> [etat.json] [slug-org] [--dry-run]
-//
-// Exemple :
-//   node scripts/import-opco.mjs ~/Desktop/opco-parleremploi/profils/parleremploi.json \
-//        ~/Desktop/opco-parleremploi/etat/parleremploi.json pef --dry-run
+//   node scripts/import-opco.mjs <profil.json> <etat.json> <slug-org> [--dry-run]
 //
 // Lit NEXT_PUBLIC_SUPABASE_URL + SUPABASE_SERVICE_ROLE_KEY dans .env.local (comme les autres
 // scripts). Écrit dans opco_profiles, opco_progress et opco_events (migration 0064) de
-// l'organisation choisie (par défaut « pef »). Avec --dry-run : affiche ce qui serait écrit.
+// l'organisation désignée. Avec --dry-run : affiche ce qui serait écrit.
 // N'écrase pas un avancement déjà saisi dans l'ERP : s'arrête si l'organisation en a un.
+//
+// Pas d'organisation par défaut : le profil OPCO est celui d'une personne morale précise
+// (SIRET, NDA). L'organisation « pef » de l'ERP est l'association ParlerEmploi Formation ;
+// la SASU ParlerEmploi Centre de formation est une autre personne morale. Ne pas les confondre.
 
 import { readFileSync } from "node:fs";
 import { createClient } from "@supabase/supabase-js";
 
 const args = process.argv.slice(2);
 const dryRun = args.includes("--dry-run");
-const [cheminProfil, cheminEtat, slug = "pef"] = args.filter((a) => !a.startsWith("--"));
-if (!cheminProfil) {
-  console.error("Usage : node scripts/import-opco.mjs <profil.json> [etat.json] [slug-org] [--dry-run]");
+const [cheminProfil, cheminEtat, slug] = args.filter((a) => !a.startsWith("--"));
+if (!cheminProfil || !cheminEtat || !slug) {
+  console.error("Usage : node scripts/import-opco.mjs <profil.json> <etat.json> <slug-org> [--dry-run]");
+  console.error("L'organisation est obligatoire : elle doit être la personne morale décrite par le profil.");
   process.exit(1);
 }
 
@@ -70,8 +71,10 @@ for (const [opcoId, e] of Object.entries(etat?.opco ?? {})) {
   }
 }
 
-console.log(`Organisation : ${org.name} (${slug})`);
-console.log(`Profil : ${profil.organisme?.denomination ?? "?"}, SIRET ${profil.organisme?.siret ?? "?"}`);
+const o = profil.organisme ?? {};
+console.log(`Organisation de l'ERP qui recevra l'import : ${org.name} (${slug})`);
+console.log(`Personne morale décrite par le profil : ${o.denomination ?? "?"} ${o.formeJuridique ?? ""}, SIRET ${o.siret ?? "?"}`);
+console.log("Vérifiez que c'est la même personne morale avant d'importer sans --dry-run.");
 console.log(`Avancement : ${avancement.length} OPCO, ${evenements.length} événement(s)`);
 if (dryRun) {
   console.log("\n--dry-run : rien n'est écrit.");
@@ -85,7 +88,13 @@ if (count && avancement.length) {
   process.exit(1);
 }
 
-const { error: e1 } = await admin.from("opco_profiles").upsert({ org_id: org.id, data: profil }, { onConflict: "org_id" });
+const { data: profilExistant } = await admin.from("opco_profiles").select("data").eq("org_id", org.id).maybeSingle();
+if (profilExistant) {
+  const d = profilExistant.data?.organisme ?? {};
+  console.error(`L'organisation a déjà un profil OPCO (${d.denomination ?? "?"}, SIRET ${d.siret ?? "?"}) : import arrêté pour ne rien écraser.`);
+  process.exit(1);
+}
+const { error: e1 } = await admin.from("opco_profiles").insert({ org_id: org.id, data: profil });
 if (e1) throw new Error(`Profil : ${e1.message}`);
 if (avancement.length) {
   const { error: e2 } = await admin.from("opco_progress").insert(avancement);
