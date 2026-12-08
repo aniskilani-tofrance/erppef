@@ -20,7 +20,8 @@ export default async function AppLayout({ children }: { children: React.ReactNod
     <QueryProvider>
       <div className="flex min-h-screen">
         <AppSidebar role={role} orgName={org?.name ?? "Organisation"} deniedModules={deniedModules} orgKind={orgKind} />
-        <main className="flex-1 overflow-x-hidden bg-muted/20 p-4 md:p-8">{children}</main>
+        {/* pt-16 sur téléphone : la barre supérieure est fixe (h-12), le titre ne doit pas passer dessous. */}
+        <main className="flex-1 overflow-x-hidden bg-muted/20 p-4 pt-16 md:p-8">{children}</main>
       </div>
       <Toaster richColors position="top-right" />
     </QueryProvider>
