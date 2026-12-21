@@ -2,16 +2,14 @@
 
 import { useTransition } from "react";
 import { toast } from "sonner";
-import { ClipboardCopy, FilePlus2, Info, RotateCcw } from "lucide-react";
+import { ClipboardCopy, FilePlus2, RotateCcw } from "lucide-react";
 import { createPlacementTest } from "@/app/(app)/apprenants/actions";
 import { buildPlacementInvitation } from "@/lib/placement/invitation-message";
 import { DEFAULT_TEMPLATES } from "@/lib/admission/templates";
 import type { SynthesePositionnement } from "@/lib/positionnement/synthese";
-import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
-import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
 import { WhatsAppButton } from "@/components/admission/whatsapp-button";
-import { PositionnementDetail } from "@/components/apprenants/positionnement-detail";
+import { PlacementResult } from "@/components/apprenants/placement-result";
 
 export type PlacementInfo = {
   status: "en_attente" | "fait";
@@ -22,6 +20,9 @@ export type PlacementInfo = {
   // Absent (null) pour les anciens tests : affichage inchangé.
   synthese?: SynthesePositionnement | null;
   completedAt?: string | null;
+  // Test fait ET nouveau lien envoyé depuis (« Refaire ») : le résultat reste affiché, le lien
+  // en attente est proposé à côté (avant, il cachait le résultat).
+  pendingToken?: string | null;
 } | null;
 
 // Statut du test de positionnement d'un apprenant : copier l'invitation (consignes +
@@ -68,40 +69,52 @@ export function PlacementTestCell({
   }
 
   if (test?.status === "fait") {
+    const pendingToken = test.pendingToken ?? null;
     return (
-      <span className="inline-flex items-center gap-2">
-        <Badge variant="secondary">Test fait · {test.level}</Badge>
-        {test.synthese ? (
-          <Popover>
-            <PopoverTrigger asChild>
-              <Button variant="ghost" size="sm" className="h-6 px-2 text-xs" title="Niveau par compétence, profil (à confirmer par un formateur)">
-                <Info className="mr-1 h-3 w-3" />
-                Détail
-              </Button>
-            </PopoverTrigger>
-            <PopoverContent align="start" className="w-96">
-              <PositionnementDetail synthese={test.synthese} level={test.level} completedAt={test.completedAt ?? null} />
-              {test.score !== null && (
-                <p className="text-xs text-muted-foreground">
-                  Réussite : {Math.round(test.score)} % des questions posées. Le test s&apos;adapte à chacun : comparez les niveaux, pas ce chiffre.
-                </p>
-              )}
-            </PopoverContent>
-          </Popover>
+      <span className="inline-flex flex-wrap items-center gap-1">
+        <PlacementResult
+          result={{ level: test.level, score: test.score, completedAt: test.completedAt ?? null, synthese: test.synthese ?? null }}
+        />
+        {pendingToken ? (
+          <>
+            <span className="text-xs text-muted-foreground" title="Un nouveau lien a été envoyé : le résultat ci-contre reste valable tant qu'il n'est pas fait">
+              nouveau lien en attente
+            </span>
+            <WhatsAppButton
+              phone={phone}
+              message={() =>
+                buildPlacementInvitation({ url: `${window.location.origin}/test/${pendingToken}`, senderFirstName, learnerFirstName, templates })
+              }
+              trace={{ kind: "contact", learnerId, note: "Invitation au test de positionnement (WhatsApp)" }}
+              iconOnly
+              variant="ghost"
+              size="icon"
+              title="Renvoyer le nouveau lien du test sur WhatsApp (message pré-rempli)"
+            />
+            <Button
+              variant="ghost"
+              size="sm"
+              className="h-6 px-2 text-xs"
+              onClick={() => copy(pendingToken)}
+              title="Copie le message avec le nouveau lien du test"
+            >
+              <ClipboardCopy className="mr-1 h-3 w-3" />
+              Copier
+            </Button>
+          </>
         ) : (
-          test.score !== null && <span className="text-xs text-muted-foreground">{Math.round(test.score)}/100</span>
+          <Button
+            variant="ghost"
+            size="sm"
+            className="h-6 px-2 text-xs"
+            onClick={generate}
+            disabled={pending}
+            title="Nouvelle tentative (nouveau lien) — l'ancien résultat est conservé et reste affiché"
+          >
+            <RotateCcw className="mr-1 h-3 w-3" />
+            {pending ? "…" : "Refaire"}
+          </Button>
         )}
-        <Button
-          variant="ghost"
-          size="sm"
-          className="h-6 px-2 text-xs"
-          onClick={generate}
-          disabled={pending}
-          title="Nouvelle tentative (nouveau lien) — l'ancien résultat est conservé"
-        >
-          <RotateCcw className="mr-1 h-3 w-3" />
-          {pending ? "…" : "Refaire"}
-        </Button>
       </span>
     );
   }

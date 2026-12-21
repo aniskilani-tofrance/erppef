@@ -30,6 +30,18 @@ const LEADS: AppRole[] = ["admin", "coordinator", "setter"]; // le mini-CRM des 
 
 export const APP_UPDATES: AppUpdate[] = [
   {
+    id: "2026-12-21-resultats-tests",
+    date: "2026-12-21",
+    title: "Tests de niveau : tous les résultats, avant les entretiens",
+    summary: "Un nouvel onglet réunit les résultats de tous les tests de niveau faits, la page d'une réunion d'information montre le résultat de chaque convoqué, et un résultat ne disparaît plus quand on renvoie un lien.",
+    items: [
+      { text: "Apprenants → onglet « Tests de niveau » : chaque test fait, du plus récent au plus ancien, avec le niveau, « Détail » (niveau par compétence), le niveau sur la fiche, l'entretien oral et le statut d'admission. Recherche par nom, téléphone ou A-0000.", roles: TEAM },
+      { text: "Réunion d'information : à côté de chaque convoqué, le résultat de son test (niveau, date, « Détail »), à lire avant l'entretien oral.", roles: TEAM },
+      { text: "Liste des apprenants : après « Refaire », le résultat déjà obtenu reste affiché ; le nouveau lien est indiqué à côté (« nouveau lien en attente », WhatsApp, Copier).", roles: TEAM },
+    ],
+    training: [{ moduleId: "c3-equipe", lessonId: "positionnement", label: "Le test de positionnement" }],
+  },
+  {
     id: "2026-12-07-liste-attente-notes-appel",
     date: "2026-12-07",
     title: "Liste d'attente : notes, appel en un clic et fiche complète",
