@@ -1,18 +1,19 @@
 import Link from "next/link";
 import { cn } from "@/lib/utils";
 
-// Onglets de la page Apprenants : la liste, et l'admission (à contacter, réunions,
-// origine des demandes). Une seule entrée de menu, tout au même endroit.
+// Onglets de la page Apprenants : la liste, l'admission (à contacter, réunions, origine des
+// demandes) et les résultats des tests de niveau. Une seule entrée de menu, tout au même endroit.
 export function LearnersTabs({
   active,
   toContact,
 }: {
-  active: "liste" | "admission";
+  active: "liste" | "admission" | "tests";
   toContact: number;
 }) {
   const tabs = [
     { key: "liste", href: "/apprenants", label: "Tous les apprenants" },
     { key: "admission", href: "/apprenants/admission", label: "Admission", badge: toContact },
+    { key: "tests", href: "/apprenants/tests", label: "Tests de niveau" },
   ] as const;
   return (
     <nav className="flex gap-1 border-b" aria-label="Sections apprenants">

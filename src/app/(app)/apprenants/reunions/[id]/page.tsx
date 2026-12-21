@@ -22,6 +22,8 @@ import { PrepareTestsButton } from "@/components/admission/prepare-tests-button"
 import { CopyTestLinkButton } from "@/components/admission/copy-test-link-button";
 import { choiceDatesText, SEATED_STATUSES, slotOfferState, staggerSentence } from "@/lib/inscription/meeting";
 import { loadConvocationTests } from "@/lib/placement/convocation-test-server";
+import { testsByLearner, type TestRow } from "@/lib/placement/resultats";
+import { PlacementResult } from "@/components/apprenants/placement-result";
 import { SpaceConvocationsDialog } from "@/components/admission/space-convocations-dialog";
 import { staggerSummary, whenForInvitation } from "@/lib/admission/convocation";
 import { OralTestDialog } from "@/components/admission/oral-test-dialog";
@@ -126,6 +128,18 @@ export default async function MeetingPage({ params }: { params: Promise<{ id: st
   // Test de niveau dans la convocation : pour chaque convoqué, SON lien s'il ne l'a pas fait
   // (un test est créé POUR un apprenant : son résultat remplit le niveau de la bonne fiche).
   const tests = await loadConvocationTests(supabase, orgId, [...invitedIds]);
+  // Résultat du test déjà fait par chaque convoqué : visible AVANT l'entretien oral (niveau,
+  // date, détail par compétence). Le dernier test fait ; un résultat ne disparaît jamais.
+  const { data: resultRows } = invitedIds.size
+    ? await supabase
+        .from("placement_tests")
+        .select("learner_id, status, token, level, score, created_at, completed_at, rapport:answers->rapport, abandon:answers->interface_abandon")
+        .eq("org_id", orgId)
+        .eq("purpose", "positionnement")
+        .eq("status", "fait")
+        .in("learner_id", [...invitedIds])
+    : { data: [] };
+  const resultByLearner = testsByLearner((resultRows ?? []) as TestRow[]);
   const active = invitations.filter((i) => !["excusee", "absente"].includes(i.status));
   const testsToPrepare = active.filter((i) => tests.missing.includes(i.learners!.id)).length;
   const count = (codes: string[]) => invitations.filter((i) => codes.includes(i.status)).length;
@@ -330,12 +344,33 @@ export default async function MeetingPage({ params }: { params: Promise<{ id: st
                     <Badge variant="outline" className={invitationBadgeClass(inv.status)}>{invitationLabel(inv.status)}</Badge>
                     {inv.signed_up_online && <span className="block text-xs text-muted-foreground">inscrit(e) par le lien</span>}
                     <span className="flex flex-wrap items-center gap-x-1">
-                      <span
-                        className={testState === "à préparer" ? "text-xs text-amber-700" : "text-xs text-muted-foreground"}
-                        title={testState === "fait" ? "Niveau déjà connu ou test fait : aucun lien dans la convocation" : testState === "à faire" ? "Son lien personnel est dans la convocation et le rappel" : "« Préparer les tests de niveau » crée son lien"}
-                      >
-                        📝 test de niveau : {testState}
-                      </span>
+                      {(() => {
+                        // Test fait : son résultat (niveau, date, détail), à lire avant l'entretien oral
+                        const result = resultByLearner.get(l.id)?.done;
+                        if (result) {
+                          return (
+                            <PlacementResult
+                              result={{ level: result.level, score: result.score, completedAt: result.completedAt, synthese: result.synthese }}
+                              label="Test"
+                            />
+                          );
+                        }
+                        if (testState === "fait") {
+                          return (
+                            <span className="text-xs text-muted-foreground" title="Le niveau est déjà sur la fiche (entretien ou saisie) : aucun lien dans la convocation">
+                              📝 niveau déjà renseigné, pas de test en ligne
+                            </span>
+                          );
+                        }
+                        return (
+                          <span
+                            className={testState === "à préparer" ? "text-xs text-amber-700" : "text-xs text-muted-foreground"}
+                            title={testState === "à faire" ? "Son lien personnel est dans la convocation et le rappel" : "« Préparer les tests de niveau » crée son lien"}
+                          >
+                            📝 test de niveau : {testState}
+                          </span>
+                        );
+                      })()}
                       {testUrl && <CopyTestLinkButton url={testUrl} learnerName={name} />}
                     </span>
                     <ConvocationTimeButton

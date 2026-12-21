@@ -15,6 +15,7 @@ import { DriveSyncButton } from "@/components/apprenants/drive-sync-button";
 import { PlacementTestCell, type PlacementInfo } from "@/components/apprenants/placement-test-cell";
 import { PositionnementDetail } from "@/components/apprenants/positionnement-detail";
 import { synthesePositionnement } from "@/lib/positionnement/synthese";
+import { testsByLearner, type TestRow } from "@/lib/placement/resultats";
 import { DeleteLearnerButton } from "@/components/apprenants/delete-learner-button";
 import { LearnersTabs } from "@/components/apprenants/learners-tabs";
 import { AdmissionBadge } from "@/components/admission/admission-badge";
@@ -75,6 +76,7 @@ export default async function ApprenantsPage({
     supabase
       .from("placement_tests")
       .select("learner_id, status, token, level, score, created_at, completed_at, rapport:answers->rapport, abandon:answers->interface_abandon")
+      .eq("purpose", "positionnement")
       .order("created_at", { ascending: false }),
     // Prénom de la personne connectée : signe le message d'invitation au test
     supabase.from("profiles").select("full_name").eq("id", userId).single(),
@@ -168,18 +170,22 @@ export default async function ApprenantsPage({
   const sourceDetails = [...new Set((learners ?? []).map((l) => l.contact_source_detail?.trim()).filter((d): d is string => Boolean(d)))].sort((a, b) => a.localeCompare(b, "fr"));
   const senderFirstName = profile?.full_name?.trim().split(/\s+/)[0] ?? null;
 
-  // Dernier test par apprenant (le plus récent prime)
+  // Test par apprenant : le dernier test FAIT reste affiché, même si un nouveau lien a été
+  // envoyé depuis (« Refaire ») — ce lien est proposé à côté. Sinon, le lien en attente.
   const testByLearner = new Map<string, PlacementInfo>();
-  for (const t of placementRows ?? []) {
-    if (!testByLearner.has(t.learner_id)) {
-      testByLearner.set(t.learner_id, {
-        status: t.status as "en_attente" | "fait",
-        token: t.token,
-        level: t.level,
-        score: t.score === null ? null : Number(t.score),
-        synthese: t.status === "fait" ? synthesePositionnement({ rapport: t.rapport, interface_abandon: t.abandon }) : null,
-        completedAt: t.completed_at ?? null,
+  for (const [learnerId, t] of testsByLearner((placementRows ?? []) as TestRow[])) {
+    if (t.done) {
+      testByLearner.set(learnerId, {
+        status: "fait",
+        token: t.done.token,
+        level: t.done.level,
+        score: t.done.score,
+        synthese: t.done.synthese,
+        completedAt: t.done.completedAt,
+        pendingToken: t.pendingToken,
       });
+    } else if (t.pendingToken) {
+      testByLearner.set(learnerId, { status: "en_attente", token: t.pendingToken, level: null, score: null });
     }
   }
   // Dernier test de positionnement version ToFrance terminé : détail affiché sur la fiche.
@@ -353,7 +359,7 @@ export default async function ApprenantsPage({
                         const { stage, message } = messageForSituation(
                           {
                             admissionStatus: l.admission_status,
-                            pendingTestUrl: test?.status === "en_attente" ? `${origin}/test/${test.token}` : null,
+                            pendingTestUrl: test?.status === "en_attente" ? `${origin}/test/${test.token}` : test?.pendingToken ? `${origin}/test/${test.pendingToken}` : null,
                             levelAssessed: l.level_assessed,
                             upcomingMeeting: upcomingByLearner.get(l.id) ?? null,
                             enrollment: g ? { group: g.name, startsOn: fmtDay(g.starts_on), place: g.rooms ? [g.rooms.name, g.rooms.address].filter(Boolean).join(" — ") : null, access: g.rooms?.access_notes ?? null } : null,
